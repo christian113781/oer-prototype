@@ -113,7 +113,7 @@
     fields.push(field('040', ' ', ' ', [sf('a', 'MdOC'), sf('b', 'eng'), sf('e', 'rda'), sf('c', 'MdOC')]));
     if (author) fields.push(field('100', '1', ' ', [sf('a', /[.,]$/.test(author) ? author : author + '.')]));
 
-    var t245 = [sf('a', title + (author ? ' /' : '.'))];
+    var t245 = [sf('a', title ? title + (author ? ' /' : '.') : '')];
     if (author) t245.push(sf('c', author + '.'));
     fields.push(field('245', author ? '1' : '0', nonFiling(title), t245));
 

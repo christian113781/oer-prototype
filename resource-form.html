@@ -174,6 +174,85 @@
                 </div>
               </div>
             </div>
+
+            <!-- MARC 21 bibliographic record -->
+            <div id="marc-section" x-data="{ open: true }" class="bg-white border rounded-lg shadow-sm border-[#e7d3b6] dark:bg-gray-800 dark:border-yellow-900">
+              <button type="button" x-on:click="open = !open" :aria-expanded="open" class="flex items-center justify-between w-full p-4 sm:p-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#fbf3e7] text-[#8a5a2b] border border-[#e7d3b6] dark:bg-yellow-900/30 dark:text-yellow-300 dark:border-yellow-800">MARC 21</span>
+                  <span class="text-sm font-semibold text-gray-900 dark:text-white">Bibliographic record <span class="text-red-600">*</span></span>
+                  <span x-show="marcAuto" class="text-xs text-gray-400">auto-filled from the details above</span>
+                </div>
+                <svg class="w-4 h-4 text-gray-500 transition-transform shrink-0" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" /></svg>
+              </button>
+              <div x-show="open" class="px-4 pb-4 space-y-3 border-t border-[#f0e2cc] sm:px-6 sm:pb-6 dark:border-gray-700">
+                <div class="flex flex-col gap-3 p-3 mt-4 text-xs rounded-lg sm:flex-row sm:items-center sm:justify-between bg-[#fbf3e7] text-[#6b4f19] dark:bg-yellow-900/20 dark:text-yellow-200">
+                  <p>Core MARC fields are generated from the resource metadata. Review and complete the record before submitting.</p>
+                  <button type="button" x-on:click="regenerateMarc()" class="shrink-0 px-3 py-1.5 font-medium rounded-full border border-[#8a5a2b] text-[#8a5a2b] hover:bg-white dark:text-yellow-300 dark:border-yellow-700 dark:hover:bg-yellow-900/40">Regenerate from metadata</button>
+                </div>
+
+                <div x-show="marcErrors.length" class="p-3 text-xs text-red-700 border border-red-100 rounded-lg bg-red-50 dark:bg-red-900/20 dark:border-red-900 dark:text-red-300">
+                  <p class="mb-1 font-semibold">Fix the MARC record before submitting:</p>
+                  <ul class="pl-4 space-y-0.5 list-disc"><template x-for="e in marcErrors" :key="e"><li x-text="e"></li></template></ul>
+                </div>
+
+                <div>
+                  <label for="marc-leader" class="block mb-1.5 text-xs font-semibold text-gray-900 dark:text-white">Leader <span class="font-normal" :class="marc.leader.length === 24 ? 'text-gray-400' : 'text-red-600'" x-text="marc.leader.length + ' / 24 characters'"></span></label>
+                  <input id="marc-leader" x-model="marc.leader" x-on:input="marcTouched()" maxlength="24" class="block w-full px-3 py-2 font-mono text-xs text-gray-900 border border-gray-300 rounded-full outline-none bg-gray-50 focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+
+                <template x-for="(fld, i) in marc.fields" :key="i">
+                  <div class="flex items-start gap-3 p-3 border border-gray-200 rounded-xl dark:border-gray-700" x-on:input="marcTouched()">
+                    <div class="flex flex-col gap-1.5 shrink-0 w-16">
+                      <input x-model="fld.tag" x-on:input="fixShape(fld)" maxlength="3" placeholder="Tag" class="w-full px-1.5 py-1.5 font-mono text-xs font-semibold text-center rounded-lg bg-[#fbf3e7] border border-[#e7d3b6] text-[#8a5a2b] outline-none focus:ring-2 focus:ring-amber-400 dark:bg-yellow-900/30 dark:border-yellow-800 dark:text-yellow-300">
+                      <div x-show="!MARC.isControl(fld.tag)" class="flex gap-1">
+                        <input :value="fld.ind1 === ' ' ? '' : fld.ind1" x-on:input="fld.ind1 = ($event.target.value || ' ').replace(/[#_-]/, ' ')" maxlength="1" placeholder="#" title="Indicator 1 (# = blank)" class="w-1/2 py-1 font-mono text-xs text-center border border-gray-300 rounded-md outline-none bg-gray-50 focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <input :value="fld.ind2 === ' ' ? '' : fld.ind2" x-on:input="fld.ind2 = ($event.target.value || ' ').replace(/[#_-]/, ' ')" maxlength="1" placeholder="#" title="Indicator 2 (# = blank)" class="w-1/2 py-1 font-mono text-xs text-center border border-gray-300 rounded-md outline-none bg-gray-50 focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                      </div>
+                    </div>
+
+                    <div x-show="MARC.isControl(fld.tag)" class="flex-1 min-w-0">
+                      <input x-model="fld.value" :maxlength="fld.tag === '008' ? 40 : 100" placeholder="Control field value" class="w-full px-2.5 py-1.5 font-mono text-xs border border-gray-300 rounded-lg outline-none bg-gray-50 focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                      <p class="mt-1 text-[11px]" :class="fld.tag === '008' && (fld.value || '').length !== 40 ? 'text-red-600' : 'text-gray-400'" x-text="MARC.describe(fld.tag)[0] + ' · control field' + (fld.tag === '008' ? ' · ' + (fld.value || '').length + '/40' : '')"></p>
+                    </div>
+
+                    <div x-show="!MARC.isControl(fld.tag)" class="flex-1 min-w-0 space-y-1.5">
+                      <template x-for="(s, j) in (fld.subfields || [])" :key="j">
+                        <div class="flex items-center gap-2">
+                          <input x-model="s.code" maxlength="1" class="w-8 py-1.5 font-mono text-xs text-center border border-gray-300 rounded-lg outline-none shrink-0 bg-white focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                          <input x-model="s.value" placeholder="Subfield value" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs text-gray-900 border border-gray-300 rounded-lg outline-none bg-gray-50 focus:ring-2 focus:ring-amber-400 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                          <button type="button" x-on:click="fld.subfields.splice(j, 1); marcTouched()" title="Remove subfield" class="p-1 text-red-600 rounded shrink-0 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18 18 6M6 6l12 12" /></svg>
+                          </button>
+                        </div>
+                      </template>
+                      <div class="flex items-center justify-between">
+                        <button type="button" x-on:click="addSub(fld)" class="text-xs font-medium text-[#8a5a2b] hover:underline dark:text-yellow-300">+ Add subfield</button>
+                        <span class="text-[11px] text-gray-400 truncate" x-text="MARC.describe(fld.tag)[0]"></span>
+                      </div>
+                    </div>
+
+                    <button type="button" x-on:click="marc.fields.splice(i, 1); marcTouched()" title="Remove field" class="p-1 text-gray-400 rounded shrink-0 hover:text-red-600 hover:bg-red-50 dark:hover:bg-gray-700">
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                      <span class="sr-only">Remove field</span>
+                    </button>
+                  </div>
+                </template>
+
+                <button type="button" x-on:click="addMarcField()" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#8a5a2b] hover:underline dark:text-yellow-300">+ Add custom field</button>
+
+                <div class="p-3 border border-gray-200 rounded-xl dark:border-gray-700">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-gray-900 dark:text-white">Record completeness</span>
+                    <span class="font-semibold text-gray-900 dark:text-white" x-text="marcDone.filled + ' / ' + marcDone.total + ' required tags'"></span>
+                  </div>
+                  <div class="h-1.5 mt-1.5 rounded-full bg-gray-200 dark:bg-gray-700">
+                    <div class="h-1.5 rounded-full transition-all" :class="marcDone.complete ? 'bg-green-600' : 'bg-[#8a5a2b]'" :style="'width:' + (marcDone.filled / marcDone.total * 100) + '%'"></div>
+                  </div>
+                  <p class="mt-1 text-[11px] text-gray-500 dark:text-gray-400" x-text="marcDone.complete ? 'All required tags are filled.' : 'Missing: ' + marcDone.missing.join(', ')"></p>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Side column -->
@@ -268,6 +347,7 @@
 
   <script src="assets/js/db.js"></script>
   <script src="assets/js/layout.js"></script>
+  <script src="assets/js/marc.js"></script>
   <script>
     document.addEventListener('alpine:init', () => {
       // Accepted file extensions per resource type (same rules as the Laravel app)
@@ -289,6 +369,9 @@
         file: null,
         cover: null,
         coverName: '',
+        marc: { leader: '', locked: false, fields: [] },
+        marcAuto: true,     // keep regenerating from the form until the librarian edits the MARC record
+        marcErrors: [],
         errors: {},
         saving: false,
 
@@ -321,6 +404,10 @@
           }
           // Changing the type can make a chosen file invalid
           this.$watch('f.resource_type_id', () => { if (this.file) this.checkFile(); });
+          if (this.original && this.original.marc) { this.marc = JSON.parse(JSON.stringify(this.original.marc)); this.marcAuto = false; }
+          else this.marc = MARC.generate(this.marcSource());
+          this.$watch('f', () => { if (this.marcAuto) this.marc = MARC.generate(this.marcSource()); }, { deep: true });
+          this.$watch('file', () => { if (this.marcAuto) this.marc = MARC.generate(this.marcSource()); });
         },
 
         checkFile() {
@@ -348,6 +435,44 @@
           this.errors = { ...this.errors, cover: '' };
           this.cover = await UI.imageToDataUrl(file, 480);
           this.coverName = file.name;
+        },
+
+        /* ---------------- MARC 21 record ---------------- */
+        // The resource as it will be saved, shaped like DB.expand() so MARC.generate can read it
+        marcSource() {
+          const f = this.f, num = v => (v ? Number(v) : null);
+          const ext = this.file ? (this.file.name.split('.').pop() || '').toLowerCase() : (this.original?.file_type || '');
+          return {
+            id: this.original ? this.original.id : 0,
+            created_at: this.original ? this.original.created_at : new Date().toISOString(),
+            title: f.title, author: f.author, description: f.description, publisher: f.publisher,
+            publication_year: num(f.publication_year), language: f.language, identifier: f.identifier,
+            source: f.source, relation: f.relation, file_type: ext,
+            license: DB.get('licenses', f.license_id), program: DB.get('programs', f.program_id),
+            subject: DB.get('subjects', f.subject_id), type: DB.get('resourceTypes', f.resource_type_id)
+          };
+        },
+        get marcDone() { return MARC.completeness(this.marc); },
+        marcTouched() { this.marcAuto = false; },
+        fixShape(fld) {
+          this.marcAuto = false;
+          if (MARC.isControl(fld.tag)) { if (fld.value === undefined) fld.value = (fld.subfields || []).map(s => s.value).join(' '); }
+          else if (!fld.subfields) { fld.subfields = [{ code: 'a', value: fld.value || '' }]; fld.ind1 = ' '; fld.ind2 = ' '; }
+        },
+        addSub(fld) {
+          const used = fld.subfields.map(s => s.code);
+          fld.subfields.push({ code: 'abcdefghijklmnopqrstuvwxyz'.split('').find(c => !used.includes(c)) || 'a', value: '' });
+          this.marcAuto = false;
+        },
+        addMarcField() {
+          this.marc.fields.push({ tag: '', ind1: ' ', ind2: ' ', subfields: [{ code: 'a', value: '' }] });
+          this.marcAuto = false;
+        },
+        regenerateMarc() {
+          if (!this.marcAuto && !confirm('Regenerate the core MARC fields from the details above? Your edits to those fields will be replaced; fields you added yourself are kept.')) return;
+          this.marc = this.marcAuto ? MARC.generate(this.marcSource()) : MARC.regenerate(this.marc, this.marcSource());
+          this.marcErrors = [];
+          UI.toast('MARC record regenerated from metadata.');
         },
 
         validate() {
@@ -381,6 +506,11 @@
 
         async save() {
           if (!this.validate()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+          if (this.marcAuto) this.marc = MARC.generate(this.marcSource());
+          const marcRes = MARC.clean(this.marc);
+          this.marcErrors = marcRes.errors;
+          if (marcRes.errors.length) { document.getElementById('marc-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+          marcRes.record.fields = MARC.sortFields(marcRes.record.fields);
           this.saving = true;
           const f = this.f;
           const nul = v => (String(v).trim() === '' ? null : String(v).trim());
@@ -401,12 +531,14 @@
 
           if (this.editing) {
             data.updated_by = this.me.id;
+            data.marc = marcRes.record;
             const resubmit = this.original.status === 'rejected';
             if (resubmit) { data.status = 'pending'; data.rejected_reason = null; }
             DB.update('resources', this.original.id, data);
             if (resubmit) DB.notify(DB.adminIds(this.me.id), { title: 'OER Resubmitted', message: data.title + ' was updated and is waiting for review.', oer_resource_id: this.original.id });
             UI.flash(resubmit ? 'Resource updated and resubmitted for review.' : 'Resource updated successfully.');
           } else {
+            data.marc = marcRes.record;
             const r = DB.insert('resources', Object.assign(data, {
               added_by: this.me.id, updated_by: null, storage_type: 'local', external_url: null,
               status: 'pending', rejected_reason: null, views_count: 0, downloads_count: 0, deleted_at: null
@@ -414,6 +546,12 @@
             // Librarian uploads notify admins; admin uploads notify the rest of the staff
             const recipients = this.me.role === 'admin' ? DB.staffIds(this.me.id) : DB.adminIds(this.me.id);
             DB.notify(recipients, { title: 'New OER Submitted', message: r.title + ' is waiting for review.', oer_resource_id: r.id });
+            const rec = r.marc;
+            rec.fields.forEach(fd => {
+              if (fd.tag === '001' && fd.value === 'OER000000') fd.value = 'OER' + String(r.id).padStart(6, '0');
+              if (fd.tag === '856') fd.subfields.forEach(sb => { if (sb.code === 'u') sb.value = sb.value.replace(/resource\.html\?id=0$/, 'resource.html?id=' + r.id); });
+            });
+            DB.update('resources', r.id, { marc: rec });
             UI.flash('Resource submitted for review.');
           }
           window.location.href = 'manage-resources.html';
