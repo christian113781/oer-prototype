@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-active="dashboard" data-roles="admin,librarian">
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="flex flex-col gap-4 px-4 py-6 lg:px-6" x-data="dashboardPage">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-xl font-semibold sm:text-2xl" x-text="'Welcome back, ' + me.first_name"></h1>
+          <p class="text-sm text-gray-500 dark:text-gray-400" x-text="today"></p>
+        </div>
+        <a href="resource-form.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800">+ Add resource</a>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">Approved OER resources</h3>
+          <span class="text-2xl font-bold leading-none sm:text-3xl" x-text="stats.totalApproved.toLocaleString()"></span>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><span class="font-medium mr-1 text-green-600 dark:text-green-400" x-text="'+' + stats.addedRecently"></span>added in the last 30 days</p>
+        </div>
+        <a href="manage-resources.html?status=pending" class="p-4 bg-white border rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 hover:shadow-md transition-shadow"
+           :class="stats.pending > 0 ? 'border-amber-300 ring-1 ring-amber-100 dark:border-amber-700 dark:ring-amber-900/40' : 'border-gray-200 dark:border-gray-700'">
+          <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">Pending approvals</h3>
+          <span class="text-2xl font-bold leading-none sm:text-3xl" :class="stats.pending > 0 ? 'text-amber-600 dark:text-amber-400' : ''" x-text="stats.pending"></span>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400" x-text="stats.pending > 0 ? (isAdmin ? 'Needs your review' : 'Waiting for admin review') : 'All caught up'"></p>
+        </a>
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">Views (last 30 days)</h3>
+          <span class="text-2xl font-bold leading-none sm:text-3xl" x-text="stats.viewsThisMonth.toLocaleString()"></span>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><span class="font-medium mr-1" :class="growthClass(stats.viewsGrowth)" x-text="growth(stats.viewsGrowth)"></span>vs previous 30 days</p>
+        </div>
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">Downloads (last 30 days)</h3>
+          <span class="text-2xl font-bold leading-none sm:text-3xl" x-text="stats.downloadsThisMonth.toLocaleString()"></span>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><span class="font-medium mr-1" :class="growthClass(stats.downloadsGrowth)" x-text="growth(stats.downloadsGrowth)"></span>vs previous 30 days</p>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid w-full grid-cols-1 gap-4 xl:grid-cols-3">
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-4 text-base text-gray-500 dark:text-gray-400">Resources by program</h3>
+          <template x-for="row in byProgram" :key="row.label">
+            <div class="flex items-center mb-2.5 gap-2">
+              <div class="w-20 text-sm font-medium shrink-0" x-text="row.label"></div>
+              <div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+                <div class="bg-primary-700 dark:bg-primary-400 h-2.5 rounded-full" :style="'width:' + (row.count ? Math.max(4, row.count / maxProgram * 100) : 0) + '%'"></div>
+              </div>
+              <div class="w-8 text-right text-xs text-gray-500 dark:text-gray-400 shrink-0" x-text="row.count"></div>
+            </div>
+          </template>
+        </div>
+
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-4 text-base text-gray-500 dark:text-gray-400">Resources by type</h3>
+          <div class="flex items-center gap-6">
+            <div class="relative w-32 h-32 shrink-0 rounded-full" :style="'background:' + donut">
+              <div class="absolute inset-5 rounded-full bg-white dark:bg-gray-800 flex flex-col items-center justify-center">
+                <span class="text-xl font-bold" x-text="stats.totalApproved"></span>
+                <span class="text-[11px] text-gray-500 dark:text-gray-400">approved</span>
+              </div>
+            </div>
+            <ul class="flex-1 space-y-1.5 text-sm min-w-0">
+              <template x-for="t in byType" :key="t.name">
+                <li class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm shrink-0" :style="'background:' + t.color"></span><span class="flex-1 truncate" x-text="t.name"></span><span class="text-gray-500 dark:text-gray-400" x-text="t.count"></span></li>
+              </template>
+              <li x-show="byType.length === 0" class="text-gray-400">No approved resources yet.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-4 text-base text-gray-500 dark:text-gray-400">Uploads (last 6 months)</h3>
+          <div class="flex items-end justify-between gap-2 h-36">
+            <template x-for="m in monthly" :key="m.label">
+              <div class="flex flex-col items-center justify-end flex-1 h-full gap-1">
+                <span class="text-xs text-gray-500 dark:text-gray-400" x-text="m.count"></span>
+                <div class="w-full max-w-8 rounded-t bg-accent-500" :style="'height:' + (m.count ? Math.max(6, m.count / maxMonthly * 100) : 2) + '%'"></div>
+                <span class="text-xs font-medium" x-text="m.label"></span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending + Top -->
+      <div class="grid w-full grid-cols-1 gap-4 xl:grid-cols-2">
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-semibold">Pending review</h3>
+            <a href="manage-resources.html?status=pending" class="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">View all</a>
+          </div>
+          <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            <template x-for="r in pendingList" :key="r.id">
+              <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-semibold truncate" x-text="r.title"></p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400" x-text="[r.type?.name, r.program?.code || 'All programs', 'by ' + UI.fullName(r.uploader), UI.timeAgo(r.created_at)].join(' · ')"></p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <a :href="'resource.html?id=' + r.id" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700">Preview</a>
+                  <template x-if="isAdmin">
+                    <div class="flex gap-2">
+                      <button type="button" x-on:click="approve(r)" class="px-3 py-1.5 text-xs font-medium text-white rounded-lg bg-green-600 hover:bg-green-700">Approve</button>
+                      <a :href="'manage-resources.html?status=pending&reject=' + r.id" class="px-3 py-1.5 text-xs font-medium text-white rounded-lg bg-red-600 hover:bg-red-700">Reject</a>
+                    </div>
+                  </template>
+                </div>
+              </li>
+            </template>
+            <li x-show="pendingList.length === 0" class="py-6 text-sm text-center text-gray-400">No resources waiting for review.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
+          <h3 class="mb-4 text-base font-semibold">Top resources by views</h3>
+          <ol class="divide-y divide-gray-200 dark:divide-gray-700">
+            <template x-for="(r, i) in top" :key="r.id">
+              <li class="flex items-center gap-3 py-3">
+                <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-primary-50 text-primary-700 dark:bg-gray-700 dark:text-primary-300 shrink-0" x-text="i + 1"></span>
+                <a :href="'resource.html?id=' + r.id" class="flex-1 min-w-0 text-sm font-medium truncate hover:underline" x-text="r.title"></a>
+                <span class="text-xs text-gray-500 dark:text-gray-400 shrink-0" x-text="r.views_count + ' views · ' + r.downloads_count + ' dl'"></span>
+              </li>
+            </template>
+          </ol>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      const COLORS = ['#1b3a5c', '#d6a429', '#4a8a38', '#4a85ae', '#b3841e', '#8fcc7c', '#7fa8c6', '#6b4f19'];
+
+      Alpine.data('dashboardPage', () => ({
+        tick: 0,
+        get me() { return window.ME; },
+        get isAdmin() { return this.me.role === 'admin'; },
+        get today() { return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); },
+
+        growth(v) { return (v >= 0 ? '+' : '') + v + '%'; },
+        growthClass(v) { return v >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'; },
+
+        get stats() {
+          this.tick;
+          // Rolling 30-day windows read sensibly on any date (calendar months look empty on the 1st)
+          const DAY = 86400000, now = Date.now();
+          const inThis = iso => now - new Date(iso) < 30 * DAY;
+          const inLast = iso => { const age = now - new Date(iso); return age >= 30 * DAY && age < 60 * DAY; };
+          const pct = (a, b) => b > 0 ? Math.round(((a - b) / b) * 1000) / 10 : 0;
+
+          const approved = DB.approved();
+          const views = DB.all('views'), downloads = DB.all('downloads');
+          const vThis = views.filter(v => inThis(v.viewed_at)).length, vLast = views.filter(v => inLast(v.viewed_at)).length;
+          const dThis = downloads.filter(d => inThis(d.downloaded_at)).length, dLast = downloads.filter(d => inLast(d.downloaded_at)).length;
+          return {
+            totalApproved: approved.length,
+            addedRecently: approved.filter(r => inThis(r.created_at)).length,
+            pending: DB.resources().filter(r => r.status === 'pending').length,
+            viewsThisMonth: vThis, viewsGrowth: pct(vThis, vLast),
+            downloadsThisMonth: dThis, downloadsGrowth: pct(dThis, dLast)
+          };
+        },
+
+        get byProgram() {
+          this.tick;
+          const approved = DB.approved();
+          return [...DB.all('programs')].sort((a, b) => a.code.localeCompare(b.code))
+            .map(p => ({ label: p.code, count: approved.filter(r => r.program_id === p.id).length }));
+        },
+        get maxProgram() { return Math.max(1, ...this.byProgram.map(r => r.count)); },
+
+        get byType() {
+          this.tick;
+          const approved = DB.approved();
+          return DB.all('resourceTypes')
+            .map(t => ({ name: t.name, count: approved.filter(r => r.resource_type_id === t.id).length }))
+            .filter(t => t.count > 0)
+            .sort((a, b) => b.count - a.count)
+            .map((t, i) => ({ ...t, color: COLORS[i % COLORS.length] }));
+        },
+        get donut() {
+          const total = this.byType.reduce((s, t) => s + t.count, 0);
+          if (!total) return '#e5e7eb';
+          let acc = 0;
+          return 'conic-gradient(' + this.byType.map(t => {
+            const start = acc / total * 360; acc += t.count;
+            return `${t.color} ${start}deg ${acc / total * 360}deg`;
+          }).join(', ') + ')';
+        },
+
+        get monthly() {
+          this.tick;
+          const all = DB.all('resources');
+          return [5, 4, 3, 2, 1, 0].map(ago => {
+            const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - ago);
+            return {
+              label: d.toLocaleDateString('en-US', { month: 'short' }),
+              count: all.filter(r => { const c = new Date(r.created_at); return c.getFullYear() === d.getFullYear() && c.getMonth() === d.getMonth(); }).length
+            };
+          });
+        },
+        get maxMonthly() { return Math.max(1, ...this.monthly.map(m => m.count)); },
+
+        get pendingList() {
+          this.tick;
+          return DB.resources().filter(r => r.status === 'pending')
+            .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5).map(r => DB.expand(r));
+        },
+        get top() {
+          this.tick;
+          return DB.approved().sort((a, b) => b.views_count - a.views_count).slice(0, 5);
+        },
+
+        approve(r) {
+          DB.update('resources', r.id, { status: 'approved', rejected_reason: null, updated_by: this.me.id });
+          if (r.added_by !== this.me.id) DB.notify([r.added_by], { title: 'OER Approved', message: `"${r.title}" has been approved and is now available.`, oer_resource_id: r.id });
+          this.tick++;
+          window.dispatchEvent(new Event('notifications-changed'));
+          UI.toast(`'${r.title}' has been approved.`);
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

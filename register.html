@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up — Maco de Oro OER Discovery</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="min-h-screen bg-gray-50 font-sans antialiased dark:bg-gray-900" data-layout="auth">
+  <section class="min-h-screen flex flex-col items-center justify-center px-6 py-8" x-data="registerPage">
+    <a href="index.html" class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white">
+      <img class="w-10 h-10 mr-3" src="assets/logo.png" alt="">
+      Maco de Oro OER
+    </a>
+    <div class="w-full bg-white rounded-lg shadow border border-gray-200 sm:max-w-md dark:bg-gray-800 dark:border-gray-700">
+      <form x-on:submit.prevent="submit()" class="p-6 space-y-4 sm:p-8" novalidate>
+        <h1 class="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white">Create your student account</h1>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First name</label>
+            <input x-model="f.first_name" type="text" autocomplete="given-name" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <p x-show="errors.first_name" class="mt-1 text-xs text-red-600" x-text="errors.first_name"></p>
+          </div>
+          <div>
+            <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last name</label>
+            <input x-model="f.last_name" type="text" autocomplete="family-name" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
+          <input x-model="f.email" type="email" autocomplete="email" placeholder="name@school.edu" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <p x-show="errors.email" class="mt-1 text-xs text-red-600" x-text="errors.email"></p>
+        </div>
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Program <span class="font-normal text-gray-400">leave blank if you're a guest</span></label>
+          <select x-model="f.program_id" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+            <option value="">Guest — no program</option>
+            <template x-for="p in programs" :key="p.id"><option :value="p.id" x-text="p.code + ' — ' + p.name"></option></template>
+          </select>
+          <p x-show="errors.program_id" class="mt-1 text-xs text-red-600" x-text="errors.program_id"></p>
+        </div>
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
+          <input x-model="f.password" type="password" autocomplete="new-password" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+          <p x-show="errors.password" class="mt-1 text-xs text-red-600" x-text="errors.password"></p>
+        </div>
+        <div>
+          <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm password</label>
+          <input x-model="f.password_confirmation" type="password" autocomplete="new-password" class="bg-gray-50 border border-gray-300 text-gray-900 rounded-lg focus:ring-2 focus:ring-primary-600 outline-none block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+        </div>
+        <p class="text-[11px] text-gray-400">Prototype: accounts are saved only in this browser. Don't use a real password.</p>
+        <button type="submit" class="w-full text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5">Create account</button>
+        <p class="text-sm font-light text-gray-500 dark:text-gray-400">
+          Already have an account? <a href="login.html" class="font-medium text-primary-700 hover:underline dark:text-primary-300">Log in</a>
+        </p>
+      </form>
+    </div>
+    <a href="index.html" class="mt-6 text-sm text-gray-500 hover:underline dark:text-gray-400">← Back to the library</a>
+  </section>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('registerPage', () => ({
+        f: { first_name: '', last_name: '', email: '', program_id: '', password: '', password_confirmation: '' },
+        errors: {},
+        get programs() { return [...DB.all('programs')].sort((a, b) => a.code.localeCompare(b.code)); },
+        submit() {
+          const f = this.f, e = {};
+          const email = f.email.trim().toLowerCase();
+          if (!f.first_name.trim()) e.first_name = 'First name is required.';
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email address.';
+          else if (DB.all('users').some(u => u.email.toLowerCase() === email)) e.email = 'This email is already registered.';
+          if (f.password.length < 8) e.password = 'Password must be at least 8 characters.';
+          else if (f.password !== f.password_confirmation) e.password = 'Passwords do not match.';
+          this.errors = e;
+          if (Object.keys(e).length) return;
+
+          const u = DB.insert('users', {
+            first_name: f.first_name.trim(), last_name: f.last_name.trim() || null, email,
+            role: 'user', program_id: f.program_id ? Number(f.program_id) : null, password: f.password, email_verified_at: new Date().toISOString()
+          });
+          Auth.loginAs(u);
+          UI.flash('Welcome, ' + u.first_name + '! Your account is ready.');
+          window.location.href = 'resources.html';
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

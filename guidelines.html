@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guidelines — Maco de Oro OER Discovery</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="min-h-screen flex flex-col bg-surface text-ink font-sans antialiased dark:bg-primary-950 dark:text-white" data-layout="public" data-active="guidelines">
+  <div id="nav"></div>
+
+  <main class="flex-1 px-5 md:px-8 py-10" x-data="{ licenses: DB.all('licenses') }">
+    <div class="max-w-3xl mx-auto">
+      <p class="text-xs md:text-sm uppercase tracking-[0.14em] mb-2 font-bold text-accent-600 dark:text-accent-400">Using this library</p>
+      <h1 class="text-3xl md:text-4xl font-bold mb-4 text-ink dark:text-white">Guidelines</h1>
+      <p class="text-base md:text-lg mb-10 text-ink-soft dark:text-primary-300">
+        Everything in this catalog is an Open Educational Resource (OER) — freely licensed material you can use,
+        adapt, and share for learning. Here's what you need to know before you download.
+      </p>
+
+      <h2 class="text-2xl md:text-3xl font-bold mb-4 text-ink dark:text-white">Understanding licenses</h2>
+      <p class="text-sm mb-4 text-ink-soft dark:text-primary-300">
+        Each resource is tagged with a license that spells out how you're allowed to use it. Check the badge before you reuse or adapt anything.
+      </p>
+      <div class="space-y-3 mb-12">
+        <template x-for="l in licenses" :key="l.id">
+          <div class="flex flex-col sm:flex-row items-start gap-1.5 sm:gap-3 p-4 rounded-md bg-white shadow-[0_2px_10px_rgba(27,58,92,0.06)] dark:bg-primary-900 dark:border dark:border-primary-700 dark:shadow-none">
+            <span class="inline-block px-2.5 py-1 text-xs font-semibold rounded bg-accent-100 text-accent-800 shrink-0 dark:bg-accent-500/20 dark:text-accent-300" x-text="l.code"></span>
+            <p class="text-sm flex-1 text-ink-soft dark:text-primary-300" x-text="l.description"></p>
+          </div>
+        </template>
+      </div>
+
+      <h2 class="text-2xl md:text-3xl font-bold mb-4 text-ink dark:text-white">How to cite a resource</h2>
+      <p class="text-sm mb-4 text-ink-soft dark:text-primary-300">
+        Always credit the original author when you use or adapt an OER. Use this format as a starting point:
+      </p>
+      <div class="p-5 rounded-lg mb-12 bg-accent-100 dark:bg-accent-500/15">
+        <p class="text-sm font-mono leading-relaxed text-accent-900 dark:text-accent-200">
+          Author. (Year). <em>Title</em>. Publisher. License. Retrieved from Maco de Oro OER Discovery.
+        </p>
+      </div>
+
+      <h2 id="submit" class="text-2xl md:text-3xl font-bold mb-4 text-ink dark:text-white scroll-mt-24">Submitting a resource</h2>
+      <div class="p-4 rounded-md mb-3 bg-white shadow-[0_2px_10px_rgba(27,58,92,0.06)] dark:bg-primary-900 dark:border dark:border-primary-700 dark:shadow-none">
+        <p class="text-sm text-ink-soft dark:text-primary-300">
+          Faculty and librarians can submit OER materials for review through the staff portal. Submissions are checked
+          for licensing compliance before appearing in the public catalog.
+        </p>
+      </div>
+      <p class="text-xs text-ink-soft dark:text-primary-300">
+        Have a resource to suggest but no staff access? Reach out to your program librarian and they'll submit it on your behalf.
+      </p>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

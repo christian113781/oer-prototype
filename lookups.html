@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catalog — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-roles="admin,librarian">
+  <script>
+    // Pick the page (and sidebar highlight) from ?t= before the layout renders
+    (function () {
+      var t = new URLSearchParams(location.search).get('t');
+      if (['programs', 'subjects', 'resourceTypes', 'licenses'].indexOf(t) === -1) t = 'subjects';
+      document.body.dataset.active = 'lookup-' + t;
+    })();
+  </script>
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="flex flex-col gap-4 px-4 py-6 lg:px-6" x-data="lookupPage">
+      <!-- Breadcrumb -->
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center gap-1 md:gap-2">
+          <li><a href="dashboard.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">Dashboard</a></li>
+          <li aria-current="page" class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <span class="text-sm font-medium text-gray-500 dark:text-gray-400" x-text="cfg.title"></span>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- ==================== PROGRAMS (read-only cards) ==================== -->
+      <template x-if="table === 'programs'">
+        <div class="flex flex-col gap-4">
+          <div>
+            <h1 class="text-xl font-semibold text-gray-900 dark:text-white">Academic Programs</h1>
+            <p class="mt-0.5 text-sm text-gray-500 dark:text-gray-400" x-text="programCards.length + ' programs offered by the college'"></p>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <template x-for="p in programCards" :key="p.id">
+              <div class="flex items-center gap-4 p-4 transition-all bg-white border border-gray-200 shadow-sm group rounded-xl hover:shadow-md hover:border-gray-300 dark:bg-gray-800 dark:border-gray-700 dark:hover:border-gray-600">
+                <div class="flex items-center justify-center w-11 h-11 text-white rounded-lg shrink-0" :class="p.accent">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" :d="p.icon" /></svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-gray-900 dark:text-white" x-text="p.code"></p>
+                  <p class="text-sm text-primary-600 truncate dark:text-primary-300" x-text="p.name"></p>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="flex items-center gap-2.5 p-3 text-sm border rounded-lg text-yellow-800 border-yellow-200 bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300 dark:border-yellow-900" role="note">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+            <p>Programs are predefined by the college and can't be added, edited, or removed here.</p>
+          </div>
+        </div>
+      </template>
+
+      <!-- ==================== SUBJECTS / LICENSES / RESOURCE TYPES ==================== -->
+      <template x-if="table !== 'programs'">
+        <div class="relative overflow-hidden bg-white shadow-md sm:rounded-lg dark:bg-gray-800">
+          <!-- Header -->
+          <div class="flex items-center justify-between gap-3 p-4">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center justify-center text-blue-600 rounded-lg h-9 w-9 shrink-0 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" :d="cfg.icon" /></svg>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-white" x-text="cfg.title"></h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400" x-text="cfg.blurb"></p>
+              </div>
+            </div>
+            <button type="button" x-on:click="openForm()" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-full shrink-0 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2.2" d="M12 5v14M5 12h14" /></svg>
+              <span x-text="cfg.addLabel"></span>
+            </button>
+          </div>
+
+          <!-- Search -->
+          <div class="p-4 border-gray-100 border-y dark:border-gray-700">
+            <div class="relative w-full">
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+              </div>
+              <input x-model.debounce.250ms="search" type="text" :placeholder="'Search ' + cfg.title.toLowerCase()" aria-label="Search"
+                class="block w-full p-2 pl-10 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-full outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+              <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th x-show="table === 'subjects'" scope="col" class="px-6 py-3">#</th>
+                  <th scope="col" class="px-6 py-3">Name</th>
+                  <th x-show="table === 'subjects'" scope="col" class="px-6 py-3">Program</th>
+                  <th x-show="table === 'licenses'" scope="col" class="px-6 py-3">Description</th>
+                  <th scope="col" class="px-6 py-3" x-text="table === 'subjects' ? 'Resources' : 'Used by'"></th>
+                  <th x-show="table === 'subjects'" scope="col" class="hidden px-6 py-3 md:table-cell">Created</th>
+                  <th scope="col" class="px-6 py-3">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                <template x-for="row in pg.items" :key="row.id">
+                  <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/50">
+                    <td x-show="table === 'subjects'" class="px-6 py-4 text-primary-600 dark:text-primary-300" x-text="row.id"></td>
+                    <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white" x-text="row[cfg.nameKey]"></td>
+                    <td x-show="table === 'subjects'" class="px-6 py-4">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" x-text="programCode(row.program_id)"></span>
+                    </td>
+                    <td x-show="table === 'licenses'" class="max-w-md px-6 py-4 truncate" :title="row.description" x-text="row.url || row.description"></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-primary-600 dark:text-primary-300" x-text="usage(row) + (usage(row) === 1 ? ' resource' : ' resources')"></td>
+                    <td x-show="table === 'subjects'" class="hidden px-6 py-4 whitespace-nowrap md:table-cell" x-text="UI.formatDate(row.created_at)"></td>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-1">
+                        <button type="button" x-on:click="openForm(row)" title="Edit" class="p-2 text-blue-600 transition-colors rounded-lg hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-700">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                          <span class="sr-only">Edit</span>
+                        </button>
+                        <button type="button" x-on:click="remove(row)" title="Delete" class="p-2 text-red-600 transition-colors rounded-lg hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700">
+                          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                          <span class="sr-only">Delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="pg.total === 0">
+                  <td colspan="6" class="px-6 py-14 text-center">
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Nothing found</p>
+                    <p class="text-xs text-gray-400 mt-0.5">Try a different search.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div x-show="pg.total > 0" class="flex flex-col items-start justify-between gap-3 p-4 border-t border-gray-200 md:flex-row md:items-center dark:border-gray-700">
+            <span class="text-sm text-gray-500 dark:text-gray-400">
+              Showing <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.from"></span>
+              – <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.to"></span>
+              of <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.total"></span>
+            </span>
+            <ul class="inline-flex items-stretch -space-x-px text-sm">
+              <li>
+                <button type="button" x-on:click="go(pg.page - 1)" :disabled="pg.page <= 1" aria-label="Previous" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                </button>
+              </li>
+              <template x-for="n in pg.pages" :key="n">
+                <li>
+                  <button type="button" x-on:click="go(n)" class="flex items-center justify-center px-3.5 py-2 text-sm border"
+                    :class="n === pg.page ? 'z-10 text-primary-700 bg-primary-50 border-primary-300 dark:bg-gray-700 dark:border-gray-700 dark:text-white' : 'text-gray-500 bg-white border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700'"
+                    x-text="n"></button>
+                </li>
+              </template>
+              <li>
+                <button type="button" x-on:click="go(pg.page + 1)" :disabled="pg.page >= pg.pages" aria-label="Next" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </template>
+
+      <!-- Add / edit modal -->
+      <div x-show="formOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50" x-on:keydown.escape.window="formOpen = false">
+        <div x-on:click.outside="formOpen = false" class="w-full max-w-md bg-white rounded-lg shadow-xl dark:bg-gray-800">
+          <form x-on:submit.prevent="saveForm()" class="p-6 space-y-4" novalidate>
+            <h2 class="text-lg font-semibold" x-text="(editingId ? 'Edit ' : 'Add ') + cfg.singular"></h2>
+            <template x-for="fd in cfg.fields" :key="fd.key">
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"><span x-text="fd.label"></span> <span x-show="fd.required" class="text-red-600">*</span> <span x-show="fd.hint" class="font-normal text-gray-400" x-text="fd.hint"></span></label>
+                <template x-if="fd.type === 'program'">
+                  <select x-model="form[fd.key]" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                    <option value="">General (all programs)</option>
+                    <template x-for="p in programs" :key="p.id"><option :value="p.id" x-text="p.code" :selected="String(p.id) === String(form[fd.key])"></option></template>
+                  </select>
+                </template>
+                <template x-if="fd.type === 'textarea'">
+                  <textarea x-model="form[fd.key]" rows="3" :placeholder="fd.placeholder || ''" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600"></textarea>
+                </template>
+                <template x-if="!fd.type">
+                  <input x-model="form[fd.key]" type="text" :maxlength="fd.max || 255" :placeholder="fd.placeholder || ''" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600">
+                </template>
+                <p x-show="errors[fd.key]" class="mt-1.5 text-xs text-red-600" x-text="errors[fd.key]"></p>
+              </div>
+            </template>
+            <div class="flex justify-end gap-2">
+              <button type="button" x-on:click="formOpen = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800">Save</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      const CONFIG = {
+        subjects: {
+          title: 'Subjects', singular: 'subject', addLabel: 'Subject', blurb: 'Manage subject categories',
+          icon: 'M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25',
+          usageField: 'subject_id', nameKey: 'name', sortKey: 'name', perPage: 10,
+          fields: [
+            { key: 'name', label: 'Name', required: true, unique: true, placeholder: 'e.g. Administrative Law' },
+            { key: 'program_id', label: 'Program', type: 'program', hint: 'leave blank for general' }
+          ]
+        },
+        licenses: {
+          title: 'Licenses', singular: 'license', addLabel: 'License', blurb: 'Manage license types',
+          icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+          usageField: 'license_id', nameKey: 'code', sortKey: 'code', perPage: 10,
+          fields: [
+            { key: 'code', label: 'Name', required: true, unique: true, max: 20, placeholder: 'e.g. CC BY' },
+            { key: 'url', label: 'Link', hint: 'license URL', placeholder: 'https://creativecommons.org/licenses/by/4.0' },
+            { key: 'description', label: 'Description', required: true, type: 'textarea', placeholder: 'What people are allowed to do with resources under this license' }
+          ]
+        },
+        resourceTypes: {
+          title: 'Resource Types', singular: 'resource type', addLabel: 'Resource', blurb: 'Manage resource type categories',
+          icon: 'M3.75 6A2.25 2.25 0 016 3.75h12A2.25 2.25 0 0120.25 6v12A2.25 2.25 0 0118 20.25H6A2.25 2.25 0 013.75 18V6zM7.5 9h9M7.5 12h9',
+          usageField: 'resource_type_id', nameKey: 'name', sortKey: 'name', perPage: 10,
+          fields: [{ key: 'name', label: 'Name', required: true, unique: true, placeholder: 'e.g. Module' }]
+        },
+        programs: { title: 'Programs', singular: 'program', addLabel: '', blurb: '', icon: '', usageField: 'program_id', nameKey: 'code', sortKey: 'code', perPage: 10, fields: [] }
+      };
+
+      // Same colours and icons as the Laravel programs page
+      const PROGRAM_STYLE = {
+        BPA: ['bg-blue-600', 'M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z'],
+        BSNED: ['bg-rose-500', 'M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5'],
+        BCAED: ['bg-purple-600', 'M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42'],
+        BSTM: ['bg-teal-600', 'M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.381 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z'],
+        BSCRIM: ['bg-slate-700', 'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.286z'],
+        BSSW: ['bg-amber-500', 'M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z'],
+        BACOMM: ['bg-orange-500', 'M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z']
+      };
+      const FALLBACK = ['bg-primary-700', 'M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347'];
+
+      Alpine.data('lookupPage', () => ({
+        table: document.body.dataset.active.replace('lookup-', ''),
+        tick: 0, search: '', page: 1,
+        formOpen: false, editingId: null, form: {}, errors: {},
+
+        get cfg() { return CONFIG[this.table]; },
+        get programs() { return [...DB.all('programs')].sort((a, b) => a.code.localeCompare(b.code)); },
+        get programCards() {
+          // Seeded order (as in the college list), not alphabetical
+          return DB.all('programs').map(p => {
+            const s = PROGRAM_STYLE[p.code] || FALLBACK;
+            return { ...p, accent: s[0], icon: s[1] };
+          });
+        },
+        programCode(id) { return (id && DB.get('programs', id)?.code) || 'General'; },
+
+        init() {
+          document.title = (this.table === 'programs' ? 'Academic Programs' : this.cfg.title) + ' — Maco OER';
+          this.$watch('search', () => { this.page = 1; });
+        },
+
+        get filtered() {
+          this.tick;
+          const q = this.search.trim().toLowerCase();
+          const key = this.cfg.sortKey;
+          return [...DB.all(this.table)]
+            .filter(r => !q || [r.name, r.code, r.description, r.url, this.table === 'subjects' ? this.programCode(r.program_id) : '']
+              .some(v => String(v ?? '').toLowerCase().includes(q)))
+            .sort((a, b) => String(a[key]).localeCompare(String(b[key])));
+        },
+        get pg() { return UI.paginate(this.filtered, this.page, this.cfg.perPage); },
+        go(n) { this.page = Math.min(Math.max(1, n), this.pg.pages); },
+
+        usage(row) { return DB.usage(this.cfg.usageField, row.id); },
+
+        openForm(row) {
+          this.editingId = row ? row.id : null;
+          this.form = {};
+          this.cfg.fields.forEach(fd => { this.form[fd.key] = row && row[fd.key] != null ? String(row[fd.key]) : ''; });
+          this.errors = {};
+          this.formOpen = true;
+        },
+
+        saveForm() {
+          const e = {}, data = {};
+          this.cfg.fields.forEach(fd => {
+            const v = String(this.form[fd.key] ?? '').trim();
+            if (fd.required && !v) e[fd.key] = 'The ' + fd.label.toLowerCase() + ' field is required.';
+            if (fd.unique && v && DB.all(this.table).some(r => r.id !== this.editingId && String(r[fd.key]).toLowerCase() === v.toLowerCase())) e[fd.key] = 'This ' + fd.label.toLowerCase() + ' has already been taken.';
+            data[fd.key] = fd.type === 'program' ? (v ? Number(v) : null) : (v || null);
+          });
+          this.errors = e;
+          if (Object.keys(e).length) return;
+          const name = this.cfg.singular.charAt(0).toUpperCase() + this.cfg.singular.slice(1);
+          if (this.editingId) DB.update(this.table, this.editingId, data);
+          else DB.insert(this.table, data);
+          this.formOpen = false;
+          this.tick++;
+          UI.toast(name + (this.editingId ? ' updated successfully.' : ' created successfully.'));
+        },
+
+        remove(row) {
+          const n = this.usage(row);
+          if (n > 0) { UI.toast(`Can't delete — ${n} resource(s) still use this ${this.cfg.singular}.`, 'error'); return; }
+          if (!confirm(`Delete '${row[this.cfg.nameKey]}'?`)) return;
+          DB.remove(this.table, row.id);
+          this.tick++;
+          UI.toast(this.cfg.singular.charAt(0).toUpperCase() + this.cfg.singular.slice(1) + ' deleted.');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

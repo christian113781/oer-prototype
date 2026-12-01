@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archived Resources — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-active="archived" data-roles="admin,librarian">
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="flex flex-col gap-4 px-4 py-6 lg:px-6" x-data="archivePage">
+      <!-- Breadcrumb -->
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex flex-wrap items-center gap-1 md:gap-2">
+          <li><a href="dashboard.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">Dashboard</a></li>
+          <li class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <a href="manage-resources.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">OER Resources</a>
+          </li>
+          <li aria-current="page" class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Archived</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="relative overflow-hidden bg-white shadow-md sm:rounded-lg dark:bg-gray-800">
+        <!-- Header -->
+        <div class="flex items-center gap-2 p-4">
+          <div class="flex items-center justify-center text-blue-600 rounded-lg h-9 w-9 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m6 4.125 2.25 2.25m0 0 2.25-2.25m-2.25 2.25V6.75M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" /></svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Archived Resources</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Restore or permanently delete removed resources</p>
+          </div>
+        </div>
+
+        <!-- Search -->
+        <div class="p-4 border-gray-100 border-y dark:border-gray-700">
+          <div class="relative w-full">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+            </div>
+            <input x-model.debounce.300ms="search" type="text" placeholder="Search by title or author" aria-label="Search"
+              class="block w-full p-2 pl-10 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+          </div>
+        </div>
+
+        <!-- Desktop table -->
+        <div class="hidden overflow-x-auto md:block">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="w-10 px-4 py-3"></th>
+                <th scope="col" class="px-4 py-3">Title</th>
+                <th scope="col" class="px-4 py-3">Type</th>
+                <th scope="col" class="px-4 py-3">Program</th>
+                <th scope="col" class="px-4 py-3">Status</th>
+                <th scope="col" class="hidden px-4 py-3 lg:table-cell">Deleted</th>
+                <th scope="col" class="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <template x-for="r in pg.items" :key="r.id">
+              <tbody x-data="{ open: false }" class="border-b border-gray-200 last:border-b-0 dark:border-gray-700">
+                <tr class="transition-colors bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/50">
+                  <td class="px-4 py-4">
+                    <button type="button" x-on:click="open = !open" :aria-expanded="open" class="p-1.5 rounded-full transition-colors hover:bg-gray-200 dark:hover:bg-gray-600" :class="open ? 'bg-gray-200 dark:bg-gray-600' : ''">
+                      <svg class="w-4 h-4 text-gray-500 transition-transform duration-200 dark:text-gray-300" :class="open ? 'rotate-90' : ''" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+                      <span class="sr-only">Toggle details</span>
+                    </button>
+                  </td>
+                  <td class="px-3 py-4">
+                    <div class="flex items-center gap-3">
+                      <img x-show="r.cover_image" :src="r.cover_image" alt="" x-on:click="preview = r" class="object-cover w-10 rounded-md shadow-sm cursor-pointer h-14 shrink-0 hover:opacity-80">
+                      <div x-show="!r.cover_image" x-on:click="preview = r" class="flex items-center justify-center w-10 rounded-md cursor-pointer h-14 shrink-0 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600">
+                        <svg class="w-5 h-5 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-medium text-gray-900 dark:text-white" x-text="r.title"></p>
+                        <p class="text-xs text-gray-400" x-text="r.author || 'Unknown author'"></p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap" x-text="r.type?.name || '—'"></td>
+                  <td class="px-6 py-4" x-text="r.program?.code || 'All programs'"></td>
+                  <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium capitalize" :class="badge(r.status)" x-text="r.status"></span></td>
+                  <td class="hidden px-6 py-4 whitespace-nowrap lg:table-cell" x-text="UI.formatDate(r.deleted_at)"></td>
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-1">
+                      <button type="button" x-on:click="restore(r)" title="Restore" class="p-2 text-green-600 transition-colors rounded-lg hover:bg-green-50 dark:text-green-400 dark:hover:bg-gray-700">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3M3.22302 14C4.13247 18.008 7.71683 21 12 21c4.9706 0 9-4.0294 9-9 0-4.97056-4.0294-9-9-9-3.72916 0-6.92858 2.26806-8.29409 5.5M7 9H3V5" /></svg>
+                        <span class="sr-only">Restore</span>
+                      </button>
+                      <button type="button" x-on:click="destroy(r)" title="Delete Permanently" class="p-2 text-red-600 transition-colors rounded-lg hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        <span class="sr-only">Delete Permanently</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                <tr x-show="open" x-cloak>
+                  <td colspan="7" class="p-0">
+                    <div x-show="open" x-transition.opacity.duration.200ms class="px-6 py-5 border-t border-gray-200 border-dashed bg-gray-50 dark:bg-gray-900/40 dark:border-gray-700">
+                      <div class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+                        <template x-for="d in details(r)" :key="d.label">
+                          <div class="flex items-start gap-2.5">
+                            <svg class="w-4 h-4 mt-0.5 shrink-0 text-gray-400 dark:text-gray-500" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" :d="d.icon" /></svg>
+                            <div class="min-w-0">
+                              <p class="text-[11px] font-semibold tracking-wide text-gray-400 uppercase dark:text-gray-500" x-text="d.label"></p>
+                              <p class="text-sm text-gray-700 truncate dark:text-gray-200" x-text="d.value"></p>
+                            </div>
+                          </div>
+                        </template>
+                      </div>
+                      <div x-show="r.status === 'rejected' && r.rejected_reason" class="mt-4 flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-100 dark:bg-red-900/20 dark:border-red-900">
+                        <svg class="w-4 h-4 mt-0.5 shrink-0 text-red-500" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <p class="text-xs text-red-700 dark:text-red-300"><span class="font-semibold">Rejection reason:</span> <span x-text="r.rejected_reason"></span></p>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </template>
+            <tbody x-show="pg.total === 0">
+              <tr>
+                <td colspan="7" class="px-6 py-16 text-center">
+                  <div class="flex flex-col items-center justify-center gap-3">
+                    <svg class="w-12 h-12 text-gray-300 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m6 4.125 2.25 2.25m0 0 2.25-2.25m-2.25 2.25V6.75M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" /></svg>
+                    <div>
+                      <p class="text-sm font-medium text-gray-500 dark:text-gray-400">No archived resources</p>
+                      <p class="text-xs text-gray-400 mt-0.5 dark:text-gray-500" x-text="search ? 'Try a different search.' : 'Resources you delete will appear here.'"></p>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile cards -->
+        <div class="divide-y divide-gray-200 md:hidden dark:divide-gray-700">
+          <template x-for="r in pg.items" :key="r.id">
+            <div x-data="{ open: false }" class="p-4">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start min-w-0 gap-3">
+                  <img x-show="r.cover_image" :src="r.cover_image" alt="" class="object-cover w-10 rounded-md shadow-sm h-14 shrink-0">
+                  <div x-show="!r.cover_image" class="flex items-center justify-center w-10 rounded-md h-14 shrink-0 bg-gray-100 dark:bg-gray-700">
+                    <svg class="w-4 h-4 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-medium text-gray-900 truncate dark:text-white" x-text="r.title"></p>
+                    <p class="text-xs text-gray-400" x-text="r.author || 'Unknown author'"></p>
+                  </div>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium capitalize" :class="badge(r.status)" x-text="r.status"></span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" x-text="r.type?.name || '—'"></span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" x-text="r.program?.code || 'All programs'"></span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300" x-text="'Deleted ' + UI.formatDate(r.deleted_at)"></span>
+              </div>
+              <button type="button" x-on:click="open = !open" class="flex items-center justify-between w-full px-3 py-2 mt-3 text-xs font-medium text-gray-600 rounded-lg bg-gray-50 hover:bg-gray-100 dark:bg-gray-700/50 dark:hover:bg-gray-700 dark:text-gray-300">
+                <span x-text="open ? 'Hide details' : 'Show details'"></span>
+                <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" /></svg>
+              </button>
+              <div x-show="open" x-cloak x-transition.opacity class="grid grid-cols-2 gap-3 pt-3 mt-3 border-t border-gray-200 border-dashed dark:border-gray-700">
+                <template x-for="d in details(r)" :key="d.label">
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase text-gray-400 mb-0.5" x-text="d.label"></span>
+                    <span class="text-xs text-gray-700 dark:text-gray-200" x-text="d.value"></span>
+                  </div>
+                </template>
+              </div>
+              <div class="flex items-center gap-2 pt-3 mt-3 border-t border-gray-100 dark:border-gray-700">
+                <button type="button" x-on:click="restore(r)" class="flex-1 px-3 py-2 text-xs font-medium text-green-700 rounded-lg bg-green-50 hover:bg-green-100 dark:bg-green-900/30 dark:text-green-400">Restore</button>
+                <button type="button" x-on:click="destroy(r)" class="flex-1 px-3 py-2 text-xs font-medium text-red-600 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-900/30 dark:text-red-400">Delete permanently</button>
+              </div>
+            </div>
+          </template>
+          <p x-show="pg.total === 0" class="px-4 py-12 text-sm text-center text-gray-500 dark:text-gray-400">No archived resources.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div x-show="pg.total > 0" class="flex flex-col items-start justify-between gap-3 p-4 border-t border-gray-200 md:flex-row md:items-center dark:border-gray-700">
+          <span class="text-sm text-gray-500 dark:text-gray-400">
+            Showing <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.from"></span>
+            – <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.to"></span>
+            of <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.total"></span>
+          </span>
+          <ul class="inline-flex items-stretch -space-x-px text-sm">
+            <li>
+              <button type="button" x-on:click="go(pg.page - 1)" :disabled="pg.page <= 1" aria-label="Previous" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+              </button>
+            </li>
+            <template x-for="n in pg.pages" :key="n">
+              <li>
+                <button type="button" x-on:click="go(n)" class="flex items-center justify-center px-3.5 py-2 text-sm border"
+                  :class="n === pg.page ? 'z-10 text-primary-700 bg-primary-50 border-primary-300 dark:bg-gray-700 dark:border-gray-700 dark:text-white' : 'text-gray-500 bg-white border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700'"
+                  x-text="n"></button>
+              </li>
+            </template>
+            <li>
+              <button type="button" x-on:click="go(pg.page + 1)" :disabled="pg.page >= pg.pages" aria-label="Next" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Cover preview -->
+      <div x-show="preview" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/70" x-on:click="preview = null" x-on:keydown.escape.window="preview = null">
+        <div class="w-full max-w-sm" x-on:click.stop>
+          <template x-if="preview">
+            <div class="overflow-hidden bg-white rounded-lg shadow-xl dark:bg-gray-800">
+              <img x-show="preview.cover_image" :src="preview.cover_image" alt="" class="w-full max-h-[70vh] object-contain bg-gray-100 dark:bg-gray-900">
+              <div x-show="!preview.cover_image" class="flex flex-col items-center justify-center gap-2 py-16 text-gray-400 bg-gray-100 dark:bg-gray-900">
+                <svg class="w-12 h-12" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <span class="text-sm">No cover image</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 p-4">
+                <p class="text-sm font-medium truncate" x-text="preview.title"></p>
+                <button type="button" x-on:click="preview = null" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-200 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-700">Close</button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      const ICONS = {
+        license: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        publisher: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5',
+        identifier: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z',
+        source: 'M13 13h3a3 3 0 000-6h-.025A5.56 5.56 0 0016 6.5 5.5 5.5 0 005.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 000 8h2.167',
+        language: 'M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129',
+        file: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+        user: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
+        eye: 'M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z'
+      };
+
+      Alpine.data('archivePage', () => ({
+        tick: 0, search: '', page: 1, perPage: 10, preview: null,
+
+        init() { this.$watch('search', () => { this.page = 1; }); },
+
+        badge(s) {
+          return {
+            approved: 'text-green-800 bg-green-100 dark:bg-green-900 dark:text-green-300',
+            rejected: 'text-red-800 bg-red-100 dark:bg-red-900 dark:text-red-300'
+          }[s] || 'text-yellow-800 bg-yellow-100 dark:bg-yellow-900 dark:text-yellow-300';
+        },
+
+        details(r) {
+          return [
+            { label: 'License', value: r.license?.code || '—', icon: ICONS.license },
+            { label: 'Publisher', value: r.publisher || '—', icon: ICONS.publisher },
+            { label: 'Identifier', value: r.identifier || '—', icon: ICONS.identifier },
+            { label: 'Source', value: r.source || '—', icon: ICONS.source },
+            { label: 'Language', value: r.language || '—', icon: ICONS.language },
+            { label: 'File type', value: r.file_type ? r.file_type.toUpperCase() : '—', icon: ICONS.file },
+            { label: 'Added by', value: r.uploader ? UI.fullName(r.uploader) : '—', icon: ICONS.user },
+            { label: 'Views / Downloads', value: r.views_count + ' / ' + r.downloads_count, icon: ICONS.eye }
+          ];
+        },
+
+        get filtered() {
+          this.tick;
+          const q = this.search.trim().toLowerCase();
+          return DB.trashed()
+            .filter(r => !q || r.title.toLowerCase().includes(q) || (r.author || '').toLowerCase().includes(q))
+            .sort((a, b) => b.deleted_at.localeCompare(a.deleted_at))
+            .map(r => DB.expand(r));
+        },
+        get pg() { return UI.paginate(this.filtered, this.page, this.perPage); },
+        go(n) { this.page = Math.min(Math.max(1, n), this.pg.pages); },
+
+        // Soft delete: restoring just clears deleted_at, so the resource returns with its status and stats intact
+        restore(r) {
+          if (!confirm(`Restore '${r.title}'?`)) return;
+          DB.update('resources', r.id, { deleted_at: null });
+          this.tick++;
+          UI.toast(`'${r.title}' has been restored.`);
+        },
+
+        // Permanent delete: removes the record and everything linked to it
+        destroy(r) {
+          if (!confirm(`Permanently delete '${r.title}'? This cannot be undone.`)) return;
+          DB.remove('resources', r.id);
+          DB.removeWhere('favorites', f => f.oer_resource_id === r.id);
+          DB.removeWhere('views', v => v.oer_resource_id === r.id);
+          DB.removeWhere('downloads', d => d.oer_resource_id === r.id);
+          this.tick++;
+          UI.toast('Resource permanently deleted.');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

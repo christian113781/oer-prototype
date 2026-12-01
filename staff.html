@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Management Staff — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-active="staff" data-roles="admin">
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="flex flex-col gap-4 px-4 py-6 lg:px-6" x-data="staffPage">
+      <!-- Breadcrumb -->
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex flex-wrap items-center gap-1 md:gap-2">
+          <li><a href="dashboard.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">Dashboard</a></li>
+          <li class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Users</span>
+          </li>
+          <li aria-current="page" class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Management Staff</span>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="relative overflow-hidden bg-white shadow-md sm:rounded-lg dark:bg-gray-800">
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-3 p-4">
+          <div class="flex items-center gap-2">
+            <div class="flex items-center justify-center text-blue-600 rounded-lg h-9 w-9 bg-blue-50 dark:bg-blue-900/30 dark:text-blue-400">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" /></svg>
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Management Staff</h2>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Manage admin and librarian accounts</p>
+            </div>
+          </div>
+          <button type="button" x-on:click="openForm()" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white rounded-full shrink-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 dark:bg-primary-600">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2.2" d="M12 5v14M5 12h14" /></svg>
+            Staff
+          </button>
+        </div>
+
+        <!-- Search -->
+        <div class="p-4 border-gray-100 border-y dark:border-gray-700">
+          <div class="relative w-full">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+            </div>
+            <input x-model.debounce.250ms="search" type="text" placeholder="Search by name or email" aria-label="Search"
+              class="block w-full p-2 pl-10 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-full outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white">
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" class="px-6 py-3">#</th>
+                <th scope="col" class="px-6 py-3">Name</th>
+                <th scope="col" class="hidden px-6 py-3 sm:table-cell">Email</th>
+                <th scope="col" class="px-6 py-3">Role</th>
+                <th scope="col" class="hidden px-6 py-3 lg:table-cell">Joined</th>
+                <th scope="col" class="px-6 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+              <template x-for="u in pg.items" :key="u.id">
+                <tr class="bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700/50">
+                  <td class="px-6 py-4 text-primary-600 dark:text-primary-300" x-text="u.id"></td>
+                  <td class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                    <span x-text="UI.fullName(u)"></span>
+                    <span x-show="u.id === me.id" class="ml-1 text-xs font-normal text-gray-400">(you)</span>
+                    <span class="block text-xs font-normal text-gray-500 sm:hidden" x-text="u.email"></span>
+                  </td>
+                  <td class="hidden px-6 py-4 whitespace-nowrap sm:table-cell" x-text="u.email"></td>
+                  <td class="px-6 py-4">
+                    <span class="px-2 py-0.5 rounded-md text-xs font-medium capitalize" :class="u.role === 'admin' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'" x-text="u.role"></span>
+                  </td>
+                  <td class="hidden px-6 py-4 whitespace-nowrap lg:table-cell" x-text="UI.formatDate(u.created_at)"></td>
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-1">
+                      <button type="button" x-on:click="openForm(u)" title="Edit" class="p-2 text-blue-600 transition-colors rounded-lg hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-700">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        <span class="sr-only">Edit</span>
+                      </button>
+                      <button type="button" x-on:click="remove(u)" title="Delete" class="p-2 text-red-600 transition-colors rounded-lg hover:bg-red-50 disabled:opacity-30 disabled:cursor-not-allowed dark:text-red-400 dark:hover:bg-gray-700" :disabled="u.id === me.id">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        <span class="sr-only">Delete</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </template>
+              <tr x-show="pg.total === 0">
+                <td colspan="6" class="px-6 py-14 text-center">
+                  <p class="text-sm font-medium text-gray-500 dark:text-gray-400">No staff found</p>
+                  <p class="text-xs text-gray-400 mt-0.5">Try a different search.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div x-show="pg.total > 0" class="flex flex-col items-start justify-between gap-3 p-4 border-t border-gray-200 md:flex-row md:items-center dark:border-gray-700">
+          <span class="text-sm text-gray-500 dark:text-gray-400">
+            Showing <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.from"></span>
+            – <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.to"></span>
+            of <span class="font-semibold text-gray-900 dark:text-white" x-text="pg.total"></span>
+          </span>
+          <ul class="inline-flex items-stretch -space-x-px text-sm">
+            <li>
+              <button type="button" x-on:click="go(pg.page - 1)" :disabled="pg.page <= 1" aria-label="Previous" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-l-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+              </button>
+            </li>
+            <template x-for="n in pg.pages" :key="n">
+              <li>
+                <button type="button" x-on:click="go(n)" class="flex items-center justify-center px-3.5 py-2 text-sm border"
+                  :class="n === pg.page ? 'z-10 text-primary-700 bg-primary-50 border-primary-300 dark:bg-gray-700 dark:border-gray-700 dark:text-white' : 'text-gray-500 bg-white border-gray-300 hover:bg-gray-100 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700'"
+                  x-text="n"></button>
+              </li>
+            </template>
+            <li>
+              <button type="button" x-on:click="go(pg.page + 1)" :disabled="pg.page >= pg.pages" aria-label="Next" class="flex items-center justify-center h-full px-3 py-1.5 text-gray-500 bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 disabled:opacity-50 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Add / edit modal -->
+      <div x-show="formOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50" x-on:keydown.escape.window="formOpen = false">
+        <div x-on:click.outside="formOpen = false" class="w-full max-w-md bg-white rounded-xl shadow-xl dark:bg-gray-800">
+          <form x-on:submit.prevent="save()" class="p-5" novalidate>
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-200 dark:border-gray-700">
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white" x-text="editingId ? 'Edit Staff' : 'Add Staff'"></h3>
+              <button type="button" x-on:click="formOpen = false" class="p-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700" aria-label="Close">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">First name <span class="text-red-600">*</span></label>
+                  <input x-model="form.first_name" type="text" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                  <p x-show="errors.first_name" class="mt-1.5 text-xs text-red-600" x-text="errors.first_name"></p>
+                </div>
+                <div>
+                  <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Last name <span class="font-normal text-gray-400">optional</span></label>
+                  <input x-model="form.last_name" type="text" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                </div>
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email <span class="text-red-600">*</span></label>
+                <input x-model="form.email" type="email" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                <p x-show="errors.email" class="mt-1.5 text-xs text-red-600" x-text="errors.email"></p>
+              </div>
+              <div>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Role <span class="text-red-600">*</span></label>
+                <select x-model="form.role" :disabled="editingId === me.id" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                  <option value="librarian">Librarian</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <p x-show="editingId === me.id" class="mt-1.5 text-xs text-gray-500">You can't change your own role.</p>
+              </div>
+              <template x-if="!editingId">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password <span class="text-red-600">*</span></label>
+                    <input x-model="form.password" type="password" autocomplete="new-password" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                  </div>
+                  <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Confirm <span class="text-red-600">*</span></label>
+                    <input x-model="form.password_confirmation" type="password" autocomplete="new-password" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                  </div>
+                  <p x-show="errors.password" class="col-span-2 -mt-1 text-xs text-red-600" x-text="errors.password"></p>
+                </div>
+              </template>
+            </div>
+            <div class="flex justify-end gap-2 pt-4 mt-5 border-t border-gray-200 dark:border-gray-700">
+              <button type="button" x-on:click="formOpen = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Cancel</button>
+              <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800" x-text="editingId ? 'Save changes' : 'Add staff'"></button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('staffPage', () => ({
+        tick: 0, search: '', page: 1, formOpen: false, editingId: null, form: {}, errors: {},
+        get me() { return window.ME; },
+        init() { this.$watch('search', () => { this.page = 1; }); },
+
+        get filtered() {
+          this.tick;
+          const q = this.search.trim().toLowerCase();
+          return DB.all('users').filter(u => u.role === 'admin' || u.role === 'librarian')
+            .filter(u => !q || UI.fullName(u).toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+            .sort((a, b) => a.id - b.id);
+        },
+        get pg() { return UI.paginate(this.filtered, this.page, 10); },
+        go(n) { this.page = Math.min(Math.max(1, n), this.pg.pages); },
+
+        openForm(u) {
+          this.editingId = u ? u.id : null;
+          this.form = u
+            ? { first_name: u.first_name, last_name: u.last_name || '', email: u.email, role: u.role }
+            : { first_name: '', last_name: '', email: '', role: 'librarian', password: '', password_confirmation: '' };
+          this.errors = {};
+          this.formOpen = true;
+        },
+
+        save() {
+          const f = this.form, e = {};
+          const email = f.email.trim().toLowerCase();
+          if (!f.first_name.trim()) e.first_name = 'The first name field is required.';
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email address.';
+          else if (DB.all('users').some(u => u.id !== this.editingId && u.email.toLowerCase() === email)) e.email = 'The email has already been taken.';
+          if (!this.editingId) {
+            if ((f.password || '').length < 8) e.password = 'The password must be at least 8 characters.';
+            else if (f.password !== f.password_confirmation) e.password = 'The password confirmation does not match.';
+          }
+          this.errors = e;
+          if (Object.keys(e).length) return;
+
+          const data = { first_name: f.first_name.trim(), last_name: f.last_name.trim() || null, email };
+          if (this.editingId !== this.me.id) data.role = f.role;
+          const name = (data.first_name + ' ' + (data.last_name || '')).trim();
+          if (this.editingId) {
+            DB.update('users', this.editingId, data);
+            UI.toast(`'${name}' has been updated.`);
+          } else {
+            DB.insert('users', Object.assign(data, { program_id: null, password: f.password, email_verified_at: new Date().toISOString() }));
+            UI.toast(`'${name}' has been added.`);
+          }
+          this.formOpen = false;
+          this.tick++;
+        },
+
+        remove(u) {
+          if (u.id === this.me.id) { UI.toast("You can't delete your own account.", 'error'); return; }
+          const uploads = DB.usage('added_by', u.id);
+          if (uploads > 0) { UI.toast(`Can't delete — ${UI.fullName(u)} added ${uploads} resource(s). Reassign or delete them first.`, 'error'); return; }
+          if (!confirm(`Delete '${UI.fullName(u)}'?`)) return;
+          DB.removeWhere('notifications', n => n.user_id === u.id);
+          DB.remove('users', u.id);
+          this.tick++;
+          UI.toast(`'${UI.fullName(u)}' has been removed.`);
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

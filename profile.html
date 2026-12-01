@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-active="profile" data-roles="admin,librarian">
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="px-4 py-6 lg:px-6" x-data="profilePage">
+      <h1 class="mb-5 text-xl font-semibold sm:text-2xl">Profile</h1>
+      <div class="grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-2">
+        <form x-on:submit.prevent="saveProfile()" class="p-6 space-y-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700" novalidate>
+          <div>
+            <h2 class="text-base font-semibold">Profile information</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Update your name.</p>
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">First name</label>
+            <input x-model="p.first_name" type="text" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600">
+            <p x-show="pErr" class="mt-1 text-xs text-red-600" x-text="pErr"></p>
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">Last name</label>
+            <input x-model="p.last_name" type="text" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600">
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">Email</label>
+            <input :value="me.email" type="email" disabled class="block w-full p-2.5 text-sm bg-gray-100 border border-gray-300 rounded-lg text-gray-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400">
+          </div>
+          <button type="submit" class="px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800">Save</button>
+        </form>
+
+        <form x-on:submit.prevent="savePassword()" class="p-6 space-y-4 bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700" novalidate>
+          <div>
+            <h2 class="text-base font-semibold">Update password</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Use at least 8 characters.</p>
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">Current password</label>
+            <input x-model="pw.current" type="password" autocomplete="current-password" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600">
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">New password</label>
+            <input x-model="pw.next" type="password" autocomplete="new-password" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600">
+          </div>
+          <div>
+            <label class="block mb-1.5 text-sm font-medium">Confirm new password</label>
+            <input x-model="pw.confirm" type="password" autocomplete="new-password" class="block w-full p-2.5 text-sm bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary-600 dark:bg-gray-700 dark:border-gray-600">
+          </div>
+          <p x-show="pwErr" class="text-xs text-red-600" x-text="pwErr"></p>
+          <button type="submit" class="px-4 py-2 text-sm font-medium text-white rounded-lg bg-primary-700 hover:bg-primary-800">Update password</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('profilePage', () => ({
+        p: { first_name: window.ME?.first_name || '', last_name: window.ME?.last_name || '' },
+        pw: { current: '', next: '', confirm: '' },
+        pErr: '', pwErr: '',
+        get me() { return window.ME; },
+        saveProfile() {
+          if (!this.p.first_name.trim()) { this.pErr = 'First name is required.'; return; }
+          this.pErr = '';
+          DB.update('users', this.me.id, { first_name: this.p.first_name.trim(), last_name: this.p.last_name.trim() || null });
+          UI.flash('Profile updated.');
+          window.location.reload();
+        },
+        savePassword() {
+          if (this.pw.current !== this.me.password) { this.pwErr = "That password doesn't match your current one."; return; }
+          if (this.pw.next.length < 8) { this.pwErr = 'The new password must be at least 8 characters.'; return; }
+          if (this.pw.next !== this.pw.confirm) { this.pwErr = 'The new passwords do not match.'; return; }
+          this.pwErr = '';
+          DB.update('users', this.me.id, { password: this.pw.next });
+          this.pw = { current: '', next: '', confirm: '' };
+          UI.toast('Password updated.');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

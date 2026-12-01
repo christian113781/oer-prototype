@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maco de Oro OER Discovery</title>
+  <meta name="description" content="Open Educational Resources for Maco de Oro College students.">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="min-h-screen flex flex-col bg-surface text-ink font-sans antialiased dark:bg-primary-950 dark:text-white" data-layout="public" data-active="home">
+  <div id="nav"></div>
+
+  <main class="flex-1" x-data="homePage">
+    <!-- Hero -->
+    <section class="px-5 md:px-8 pt-14 pb-16 bg-primary-900">
+      <div class="max-w-6xl mx-auto text-center">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold mb-5 bg-accent-500/15 text-accent-300">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" /></svg>
+          Free &amp; open to every student
+        </span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-white mb-4">
+          Open Educational Resources,<br class="hidden md:block"> built for Maco de Oro
+        </h1>
+        <p class="text-base max-w-xl mx-auto mb-8 text-primary-200">
+          Discover freely licensed books, modules, journal articles, and more curated by your college librarians —
+          searchable by program, subject, and license.
+        </p>
+        <form x-on:submit.prevent="search()" class="max-w-lg mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-lg bg-white">
+          <div class="flex items-center flex-1 min-w-0">
+            <svg class="w-5 h-5 ml-2.5 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+            <input x-model="q" type="text" placeholder="Search by title, author, or subject..." class="flex-1 min-w-0 bg-transparent outline-none text-base border-0 text-gray-900 px-2 py-1.5">
+          </div>
+          <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-md text-sm md:text-base font-semibold shrink-0 bg-primary-700 text-white hover:bg-primary-800 transition-colors">Search</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="px-4 sm:px-5 md:px-8 -mt-8">
+      <div class="max-w-6xl mx-auto grid grid-cols-3 gap-2.5 sm:gap-4">
+        <template x-for="stat in stats" :key="stat.label">
+          <div class="group flex flex-col items-center justify-center p-3 sm:p-5 md:p-6 rounded-lg text-center bg-white border-2 border-transparent transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary-700 hover:shadow-[0_10px_24px_-8px_rgba(27,58,92,0.18)] dark:bg-primary-900 dark:border-primary-700 dark:hover:shadow-none">
+            <div class="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 shrink-0 mb-1.5 sm:mb-3 rounded-full flex items-center justify-center" :class="stat.tint">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" :d="stat.icon" /></svg>
+            </div>
+            <p class="text-lg sm:text-2xl md:text-3xl font-bold text-ink dark:text-white leading-tight" x-text="stat.value"></p>
+            <p class="text-[11px] sm:text-sm md:text-base mt-0.5 leading-tight text-ink-soft dark:text-primary-300" x-text="stat.label"></p>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- Programs -->
+    <section id="programs" class="px-5 md:px-8 py-14">
+      <div class="max-w-6xl mx-auto">
+        <p class="text-xs md:text-sm uppercase tracking-[0.14em] mb-1 font-bold text-accent-500">Browse</p>
+        <h2 class="text-2xl md:text-3xl font-bold mb-6 text-ink">By program</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <template x-for="p in programs" :key="p.id">
+            <a :href="'resources.html?programs=' + encodeURIComponent(p.code)" :title="p.name"
+               class="group flex items-center gap-3 p-4 rounded-lg text-left transition-all duration-200 bg-white border-2 border-white hover:-translate-y-0.5 hover:border-primary-700 hover:shadow-[0_10px_24px_-8px_rgba(27,58,92,0.18)] dark:bg-primary-900 dark:border-primary-700 dark:hover:border-primary-400 dark:hover:shadow-none">
+              <div class="w-9 h-9 md:w-10 md:h-10 rounded-md flex items-center justify-center shrink-0 bg-support-100 text-support-600 dark:bg-support-500/15 dark:text-support-300">
+                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443" /></svg>
+              </div>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm md:text-base font-bold text-ink dark:text-white" x-text="p.code"></span>
+                <span class="block text-xs text-ink-soft dark:text-primary-300" x-text="p.count + (p.count === 1 ? ' resource' : ' resources')"></span>
+              </span>
+              <svg class="w-4 h-4 shrink-0 text-ink-soft opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 dark:text-primary-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+            </a>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recently added -->
+    <section class="px-5 md:px-8 pb-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <p class="text-xs md:text-sm uppercase tracking-[0.14em] mb-1 font-bold text-accent-500">Fresh picks</p>
+            <h2 class="text-2xl md:text-3xl font-bold text-ink">Recently added</h2>
+          </div>
+          <a href="resources.html" class="text-sm md:text-base font-semibold flex items-center gap-1 text-primary-700 hover:underline">
+            View all
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+          </a>
+        </div>
+        <div x-show="!featured" class="flex flex-col items-center justify-center py-16 rounded-lg bg-white border-2 border-primary-700 dark:bg-primary-900 dark:border-primary-500">
+          <p class="text-base font-medium text-ink-soft dark:text-primary-300">No resources published yet</p>
+        </div>
+        <div x-show="featured" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" x-html="featured"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('homePage', () => ({
+        q: '',
+        get stats() {
+          return [
+            { label: 'Open resources', value: DB.approved().length, tint: 'bg-accent-100 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300', icon: UI.ICON.book },
+            { label: 'Programs covered', value: DB.all('programs').length, tint: 'bg-support-100 text-support-600 dark:bg-support-500/15 dark:text-support-300', icon: 'M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342' },
+            { label: 'Students served', value: DB.all('users').filter(u => u.role === 'user').length, tint: 'bg-primary-100 text-primary-600 dark:bg-primary-500/15 dark:text-primary-300', icon: 'M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z' }
+          ];
+        },
+        get programs() {
+          const approved = DB.approved();
+          return [...DB.all('programs')]
+            .sort((a, b) => a.code.localeCompare(b.code))
+            .map(p => ({ ...p, count: approved.filter(r => r.program_id === p.id).length }));
+        },
+        get featured() {
+          return DB.approved()
+            .sort((a, b) => b.created_at.localeCompare(a.created_at))
+            .slice(0, 4)
+            .map(r => UI.resourceCard(DB.expand(r), 'grid'))
+            .join('');
+        },
+        search() {
+          window.location.href = 'resources.html' + (this.q.trim() ? '?search=' + encodeURIComponent(this.q.trim()) : '');
+        }
+      }));
+    });
+  </script>
+</body>
+</html>

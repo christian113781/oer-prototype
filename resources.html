@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Resources — Maco de Oro OER Discovery</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="min-h-screen flex flex-col bg-surface text-ink font-sans antialiased dark:bg-primary-950 dark:text-white" data-layout="public" data-active="resources">
+  <div id="nav"></div>
+
+  <main class="flex-1 px-5 md:px-8 py-8" x-data="browsePage">
+    <div class="max-w-6xl mx-auto">
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-2 text-sm mb-4 text-ink-soft dark:text-primary-300">
+        <a href="index.html" class="hover:underline">Home</a>
+        <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+        <span class="font-semibold text-ink dark:text-white">E-Resources</span>
+      </div>
+      <h1 class="text-2xl md:text-3xl mb-6 text-ink dark:text-white font-bold">E-Resources</h1>
+
+      <!-- Search -->
+      <div class="flex items-center gap-2.5 px-4 py-3.5 rounded-lg mb-6 bg-white border border-border dark:bg-primary-900 dark:border-primary-700">
+        <svg class="w-5 h-5 shrink-0 text-ink-soft dark:text-primary-300" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+        <input x-model.debounce.300ms="search" type="text" placeholder="Search by title, author, or subject..." class="flex-1 min-w-0 bg-transparent outline-none text-base border-0 text-ink dark:text-white dark:placeholder:text-primary-400">
+        <button type="button" x-show="search" x-cloak x-on:click="search = ''" class="text-ink-soft dark:text-primary-300 shrink-0" aria-label="Clear search">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-4 md:flex-row md:items-start">
+        <!-- Filters -->
+        <aside class="w-full md:w-52 md:shrink-0 lg:w-56">
+          <div class="rounded-lg px-3.5 md:sticky md:top-24 bg-white border border-border dark:bg-primary-900 dark:border-primary-700">
+            <div class="flex items-center justify-between py-3.5 border-b border-border dark:border-primary-700">
+              <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink dark:text-white">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" /></svg>
+                Filters
+              </div>
+              <button type="button" x-show="activeCount > 0" x-cloak x-on:click="clearAll()" class="text-xs font-medium text-red-600 dark:text-red-400">Reset</button>
+            </div>
+
+            <template x-for="group in filterGroups" :key="group.key">
+              <div x-data="{ open: window.innerWidth >= 768 && group.key !== 'licenses' }" class="py-3.5 border-b last:border-b-0 border-border dark:border-primary-700">
+                <button type="button" x-on:click="open = !open" class="w-full flex items-center justify-between text-sm font-semibold text-ink dark:text-white">
+                  <span x-text="group.label"></span>
+                  <svg class="w-3.5 h-3.5 text-ink-soft dark:text-primary-300 transition-transform" :class="open ? '' : 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" /></svg>
+                </button>
+                <div x-show="open" x-cloak class="mt-3 flex flex-col gap-2.5">
+                  <template x-for="item in group.items" :key="item.value">
+                    <label class="flex items-center justify-between gap-1.5 cursor-pointer">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <input type="checkbox" :value="item.value" x-model="$data[group.key]" class="w-3.5 h-3.5 rounded shrink-0 accent-primary-700">
+                        <span class="text-sm truncate" :class="$data[group.key].includes(item.value) ? 'font-semibold text-ink dark:text-white' : 'text-ink-soft dark:text-primary-300'" x-text="item.label"></span>
+                      </span>
+                      <span class="text-xs shrink-0 text-ink-soft dark:text-primary-300" x-text="'(' + item.count + ')'"></span>
+                    </label>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </aside>
+
+        <!-- Results -->
+        <div class="flex-1 min-w-0">
+          <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p x-show="activeCount === 0" class="text-sm text-ink-soft dark:text-primary-300">All resources</p>
+              <template x-for="chip in chips" :key="chip.key + chip.value">
+                <button type="button" x-on:click="removeChip(chip)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-100 text-primary-700 hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-200">
+                  <span x-text="chip.label"></span><span aria-hidden="true">✕</span>
+                </button>
+              </template>
+            </div>
+            <div class="flex w-full items-center justify-between gap-2 sm:w-auto">
+              <div class="flex items-center rounded-md overflow-hidden border border-border dark:border-primary-700 shrink-0">
+                <button type="button" x-on:click="view = 'grid'" aria-label="Grid view" class="p-2.5" :class="view === 'grid' ? 'bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300' : 'bg-white text-ink-soft dark:bg-primary-900 dark:text-primary-400'">
+                  <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25a2.25 2.25 0 01-2.25-2.25v-2.25z" /></svg>
+                </button>
+                <button type="button" x-on:click="view = 'list'" aria-label="List view" class="p-2.5" :class="view === 'list' ? 'bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300' : 'bg-white text-ink-soft dark:bg-primary-900 dark:text-primary-400'">
+                  <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5" /></svg>
+                </button>
+              </div>
+              <select x-model="sort" class="text-sm rounded-md border border-border bg-white px-3 py-2 text-ink dark:bg-primary-900 dark:border-primary-700 dark:text-white">
+                <option value="recommended">Recommended</option>
+                <option value="newest">Newest publication</option>
+                <option value="popular">Most viewed</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="text-sm mb-3 text-ink-soft dark:text-primary-300">
+            <span class="font-semibold text-ink dark:text-white" x-text="filtered.length"></span>
+            of <span x-text="totalApproved"></span> resources
+          </p>
+
+          <div x-show="filtered.length === 0" class="flex flex-col items-center justify-center py-16 px-4 text-center rounded-lg bg-white border border-border dark:bg-primary-900 dark:border-primary-700">
+            <p class="text-base font-semibold text-ink dark:text-white">No resources match your filters</p>
+            <p class="text-sm mt-1 text-ink-soft dark:text-primary-300">Try a different search or clear the filters.</p>
+            <button type="button" x-on:click="clearAll()" class="mt-4 px-4 py-2 rounded-md text-sm font-semibold bg-primary-700 text-white hover:bg-primary-800">Clear filters</button>
+          </div>
+
+          <div x-show="filtered.length > 0" :class="view === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4' : 'flex flex-col gap-3'" x-html="cardsHtml"></div>
+
+          <!-- Pagination -->
+          <div x-show="pg.pages > 1" class="mt-6 flex items-center justify-between gap-3 text-sm text-ink-soft dark:text-primary-300">
+            <span x-text="'Showing ' + pg.from + '–' + pg.to + ' of ' + pg.total"></span>
+            <div class="flex items-center gap-1">
+              <button type="button" x-on:click="go(page - 1)" :disabled="page <= 1" class="px-3 py-1.5 rounded-md border border-border bg-white disabled:opacity-40 dark:bg-primary-900 dark:border-primary-700">Prev</button>
+              <template x-for="n in pg.pages" :key="n">
+                <button type="button" x-on:click="go(n)" class="w-9 py-1.5 rounded-md border" :class="n === pg.page ? 'bg-primary-700 border-primary-700 text-white' : 'bg-white border-border dark:bg-primary-900 dark:border-primary-700'" x-text="n"></button>
+              </template>
+              <button type="button" x-on:click="go(page + 1)" :disabled="page >= pg.pages" class="px-3 py-1.5 rounded-md border border-border bg-white disabled:opacity-40 dark:bg-primary-900 dark:border-primary-700">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      const list = (v) => (v ? v.split(',').filter(Boolean) : []);
+
+      Alpine.data('browsePage', () => ({
+        search: UI.param('search') || '',
+        programs: list(UI.param('programs')),
+        types: list(UI.param('types')),
+        licenses: list(UI.param('licenses')),
+        sort: UI.param('sort') || 'recommended',
+        view: 'list',
+        page: Number(UI.param('page')) || 1,
+
+        init() {
+          try { this.view = localStorage.getItem('oer_view') || 'list'; } catch (e) {}
+          this.$watch('view', v => { try { localStorage.setItem('oer_view', v); } catch (e) {} });
+          ['search', 'programs', 'types', 'licenses', 'sort'].forEach(k => this.$watch(k, () => { this.page = 1; this.syncUrl(); }));
+        },
+
+        syncUrl() {
+          const p = new URLSearchParams();
+          if (this.search) p.set('search', this.search);
+          if (this.programs.length) p.set('programs', this.programs.join(','));
+          if (this.types.length) p.set('types', this.types.join(','));
+          if (this.licenses.length) p.set('licenses', this.licenses.join(','));
+          if (this.sort !== 'recommended') p.set('sort', this.sort);
+          if (this.page > 1) p.set('page', this.page);
+          const qs = p.toString();
+          history.replaceState(null, '', 'resources.html' + (qs ? '?' + qs : ''));
+        },
+
+        go(n) {
+          this.page = Math.min(Math.max(1, n), this.pg.pages);
+          this.syncUrl();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        get approved() { return DB.approved().map(r => DB.expand(r)); },
+        get totalApproved() { return DB.approved().length; },
+
+        get filterGroups() {
+          const approved = this.approved;
+          const count = (fn) => approved.filter(fn).length;
+          return [
+            { key: 'programs', label: 'Program', items: [...DB.all('programs')].sort((a, b) => a.code.localeCompare(b.code)).map(p => ({ value: p.code, label: p.code, count: count(r => r.program_id === p.id) })) },
+            { key: 'types', label: 'Resource type', items: [...DB.all('resourceTypes')].sort((a, b) => a.name.localeCompare(b.name)).map(t => ({ value: t.name, label: t.name, count: count(r => r.resource_type_id === t.id) })) },
+            { key: 'licenses', label: 'License', items: [...DB.all('licenses')].sort((a, b) => a.code.localeCompare(b.code)).map(l => ({ value: l.code, label: l.code, count: count(r => r.license_id === l.id) })) }
+          ];
+        },
+
+        get activeCount() { return this.programs.length + this.types.length + this.licenses.length + (this.search ? 1 : 0); },
+
+        get chips() {
+          return [
+            ...(this.search ? [{ key: 'search', value: this.search, label: '"' + this.search + '"' }] : []),
+            ...this.programs.map(v => ({ key: 'programs', value: v, label: v })),
+            ...this.types.map(v => ({ key: 'types', value: v, label: v })),
+            ...this.licenses.map(v => ({ key: 'licenses', value: v, label: v }))
+          ];
+        },
+
+        removeChip(chip) {
+          if (chip.key === 'search') this.search = '';
+          else this[chip.key] = this[chip.key].filter(v => v !== chip.value);
+        },
+
+        clearAll() { this.search = ''; this.programs = []; this.types = []; this.licenses = []; },
+
+        get filtered() {
+          const q = this.search.trim().toLowerCase();
+          let rows = this.approved.filter(r => {
+            if (q && !((r.title || '').toLowerCase().includes(q) || (r.author || '').toLowerCase().includes(q) || (r.subject?.name || '').toLowerCase().includes(q))) return false;
+            if (this.programs.length && !(r.program && this.programs.includes(r.program.code))) return false;
+            if (this.types.length && !(r.type && this.types.includes(r.type.name))) return false;
+            if (this.licenses.length && !(r.license && this.licenses.includes(r.license.code))) return false;
+            return true;
+          });
+          if (this.sort === 'newest') rows.sort((a, b) => (b.publication_year || 0) - (a.publication_year || 0));
+          else if (this.sort === 'popular') rows.sort((a, b) => b.views_count - a.views_count);
+          else rows.sort((a, b) => b.created_at.localeCompare(a.created_at));
+          return rows;
+        },
+
+        get pg() { return UI.paginate(this.filtered, this.page, 9); },
+        get cardsHtml() { return this.pg.items.map(r => UI.resourceCard(r, this.view)).join(''); }
+      }));
+    });
+  </script>
+</body>
+</html>

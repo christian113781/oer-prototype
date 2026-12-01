@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload OER Resource — Maco OER</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="assets/js/theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+</head>
+<body x-data class="font-sans antialiased bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white" data-layout="staff" data-active="resources" data-roles="admin,librarian">
+  <div id="staff-header"></div>
+  <div id="staff-sidebar"></div>
+
+  <div class="min-h-screen pt-16 lg:ml-64">
+    <main class="flex flex-col gap-4 px-4 py-6 lg:px-6" x-data="resourceForm">
+      <!-- Breadcrumb -->
+      <nav class="flex" aria-label="Breadcrumb">
+        <ol class="inline-flex flex-wrap items-center gap-1 md:gap-2">
+          <li><a href="dashboard.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">Dashboard</a></li>
+          <li class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <a href="manage-resources.html" class="text-sm font-medium text-gray-700 hover:text-primary-700 dark:text-gray-300 dark:hover:text-white">OER Resources</a>
+          </li>
+          <li aria-current="page" class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7" /></svg>
+            <span class="text-sm font-medium text-gray-500 dark:text-gray-400" x-text="editing ? 'Edit Resource' : 'Upload Resource'"></span>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Page header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-semibold text-gray-900 dark:text-white" x-text="editing ? 'Edit OER Resource' : 'Upload OER Resource'"></h1>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400" x-show="!editing">Submitted resources enter the review queue as <span class="font-medium">Pending</span>.</p>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400" x-show="editing">Update the details, or upload a new file to replace the current one.</p>
+        </div>
+        <div class="items-center hidden gap-2 sm:flex">
+          <a href="manage-resources.html" class="px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:ring-4 focus:ring-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Cancel</a>
+          <button type="submit" form="resource-form" :disabled="saving" class="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 disabled:opacity-70 disabled:cursor-not-allowed dark:bg-blue-600 dark:hover:bg-blue-700">
+            <svg x-show="!saving" class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2m-8 1V4m0 12-4-4m4 4 4-4" /></svg>
+            <svg x-show="saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <span x-text="saving ? 'Saving…' : submitLabel"></span>
+          </button>
+        </div>
+      </div>
+
+      <div x-show="editing && original?.status === 'rejected'" class="flex gap-2.5 p-4 text-sm border rounded-lg text-red-800 border-red-200 bg-red-50 dark:bg-gray-800 dark:text-red-300 dark:border-red-900">
+        <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <p><span class="font-semibold">Rejected:</span> <span x-text="original?.rejected_reason"></span> Saving your changes resubmits it for review.</p>
+      </div>
+
+      <form id="resource-form" x-on:submit.prevent="save()" novalidate>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <!-- Main column -->
+          <div class="space-y-4 lg:col-span-2">
+            <!-- Basic information -->
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700">
+              <h2 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Basic information</h2>
+              <div class="mb-4">
+                <label for="title" class="label">Title <span class="text-red-600">*</span></label>
+                <input id="title" x-model="f.title" type="text" maxlength="255" placeholder="e.g. Foundations of Forensic Science" class="input">
+                <p x-show="errors.title" class="err" x-text="errors.title"></p>
+              </div>
+              <div class="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                <div>
+                  <label for="author" class="label">Author <span class="font-normal text-gray-400">optional</span></label>
+                  <input id="author" x-model="f.author" type="text" maxlength="255" placeholder="e.g. R. Manalo" class="input">
+                </div>
+                <div>
+                  <label for="publication_year" class="label">Publication year <span class="font-normal text-gray-400">optional</span></label>
+                  <input id="publication_year" x-model="f.publication_year" type="number" :placeholder="new Date().getFullYear()" class="input">
+                  <p x-show="errors.publication_year" class="err" x-text="errors.publication_year"></p>
+                </div>
+              </div>
+              <div>
+                <label for="description" class="label">Description <span class="font-normal text-gray-400">optional</span></label>
+                <textarea id="description" x-model="f.description" rows="3" placeholder="A short summary of what this resource covers..." class="input"></textarea>
+              </div>
+            </div>
+
+            <!-- Classification -->
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700">
+              <h2 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Classification</h2>
+              <div class="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                <div>
+                  <label for="resource_type_id" class="label">Resource type <span class="text-red-600">*</span></label>
+                  <select id="resource_type_id" x-model="f.resource_type_id" class="input">
+                    <option value="">Select a type</option>
+                    <template x-for="t in types" :key="t.id"><option :value="t.id" x-text="t.name" :selected="String(t.id) === String(f.resource_type_id)"></option></template>
+                  </select>
+                  <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">Sets which file formats are accepted below</p>
+                  <p x-show="errors.resource_type_id" class="err" x-text="errors.resource_type_id"></p>
+                </div>
+                <div>
+                  <label for="subject_id" class="label">Subject <span class="text-red-600">*</span></label>
+                  <select id="subject_id" x-model="f.subject_id" class="input">
+                    <option value="">Select a subject</option>
+                    <template x-for="s in subjects" :key="s.id"><option :value="s.id" x-text="s.name" :selected="String(s.id) === String(f.subject_id)"></option></template>
+                  </select>
+                  <p x-show="errors.subject_id" class="err" x-text="errors.subject_id"></p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
+                <div>
+                  <label for="license_id" class="label">License <span class="text-red-600">*</span></label>
+                  <select id="license_id" x-model="f.license_id" class="input">
+                    <option value="">Select a license</option>
+                    <template x-for="l in licenses" :key="l.id"><option :value="l.id" x-text="l.code" :selected="String(l.id) === String(f.license_id)"></option></template>
+                  </select>
+                  <p x-show="errors.license_id" class="err" x-text="errors.license_id"></p>
+                </div>
+                <div>
+                  <label for="program_id" class="label">Program <span class="font-normal text-gray-400">leave blank for all</span></label>
+                  <select id="program_id" x-model="f.program_id" class="input">
+                    <option value="">All programs</option>
+                    <template x-for="p in programs" :key="p.id"><option :value="p.id" x-text="p.code" :selected="String(p.id) === String(f.program_id)"></option></template>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="language" class="label">Language</label>
+                  <div class="relative">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                      <svg class="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M4.37 7.657c2.063.528 2.396 2.806 3.202 3.87 1.07 1.413 2.075 1.228 3.192 2.644 1.805 2.289 1.312 5.705 1.312 6.705M20 15h-1a4 4 0 0 0-4 4v1M8.587 3.992c0 .822.112 1.886 1.515 2.58 1.402.693 2.918.351 2.918 2.334 0 .276 0 2.008 1.972 2.008 2.026.031 2.026-1.678 2.026-2.008 0-.65.527-.9 1.177-.9H20M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+                    </div>
+                    <input id="language" x-model="f.language" type="text" maxlength="100" class="input" style="padding-left: 2.25rem">
+                  </div>
+                  <p x-show="errors.language" class="err" x-text="errors.language"></p>
+                </div>
+                <div>
+                  <label for="added_by" class="label">Added by <span class="font-normal text-gray-400">auto-filled</span></label>
+                  <input id="added_by" type="text" :value="addedByName" disabled class="block w-full p-2.5 text-sm text-gray-500 bg-gray-100 border border-gray-300 rounded-lg cursor-not-allowed dark:bg-gray-700/50 dark:border-gray-600 dark:text-gray-400">
+                </div>
+              </div>
+            </div>
+
+            <!-- Dublin Core -->
+            <div x-data="{ open: false }" class="bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
+              <button type="button" x-on:click="open = !open" :aria-expanded="open" class="flex items-center justify-between w-full p-4 sm:p-6">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300">Dublin Core</span>
+                  <span class="text-sm font-semibold text-gray-900 dark:text-white">Additional metadata</span>
+                  <span class="text-xs text-gray-400">optional</span>
+                </div>
+                <svg class="w-4 h-4 text-gray-500 transition-transform shrink-0" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m19 9-7 7-7-7" /></svg>
+              </button>
+              <div x-show="open" x-cloak x-transition.opacity class="px-4 pt-0 pb-4 border-t border-gray-200 sm:px-6 sm:pb-6 dark:border-gray-700">
+                <div class="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2">
+                  <div>
+                    <label for="publisher" class="label">Publisher <span class="font-normal text-gray-400">dc:publisher</span></label>
+                    <input id="publisher" x-model="f.publisher" type="text" maxlength="255" placeholder="e.g. Maco de Oro College Press" class="input">
+                  </div>
+                  <div>
+                    <label for="identifier" class="label">Identifier <span class="font-normal text-gray-400">dc:identifier</span></label>
+                    <input id="identifier" x-model="f.identifier" type="text" maxlength="255" placeholder="e.g. ISBN, DOI, or catalog no." class="input">
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mt-4 sm:grid-cols-2">
+                  <div>
+                    <label for="source" class="label">Source <span class="font-normal text-gray-400">dc:source</span></label>
+                    <input id="source" x-model="f.source" type="text" maxlength="255" placeholder="Where this was derived from" class="input">
+                  </div>
+                  <div>
+                    <label for="relation" class="label">Relation <span class="font-normal text-gray-400">dc:relation</span></label>
+                    <input id="relation" x-model="f.relation" type="text" maxlength="255" placeholder="Related resource, e.g. companion dataset" class="input">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side column -->
+          <div class="space-y-4">
+            <div class="p-4 bg-white border border-gray-200 rounded-lg shadow-sm sm:p-6 dark:bg-gray-800 dark:border-gray-700">
+              <h2 class="mb-4 text-sm font-semibold text-gray-900 dark:text-white">Files</h2>
+
+              <!-- Resource file -->
+              <div class="mb-4">
+                <label class="label">Resource file <span x-show="!editing" class="text-red-600">*</span> <span class="font-normal text-gray-400" x-text="fileHint"></span></label>
+                <label for="file" class="flex flex-col items-center justify-center w-full border-2 border-dashed rounded-lg h-36"
+                  :class="f.resource_type_id ? 'cursor-pointer bg-gray-50 hover:bg-gray-100 border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600' : 'cursor-not-allowed bg-gray-100 border-gray-200 opacity-60 dark:bg-gray-700/40 dark:border-gray-700'"
+                  x-on:dragover.prevent x-on:drop.prevent="dropFile($event)">
+                  <div class="flex flex-col items-center justify-center max-w-full px-4 pt-4 pb-5 text-center">
+                    <svg class="w-6 h-6 mb-2 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v9m-5 0H5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1h-2M8 9l4-5 4 5m1 8h.01" /></svg>
+                    <template x-if="file">
+                      <div class="max-w-full">
+                        <p class="max-w-full text-sm font-medium text-gray-700 truncate dark:text-gray-300" x-text="file.name"></p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400" x-text="Math.max(1, Math.round(file.size / 1024)).toLocaleString() + ' KB · click to change'"></p>
+                      </div>
+                    </template>
+                    <template x-if="!file">
+                      <div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">
+                          <span class="font-semibold" x-text="f.resource_type_id ? (editing ? 'Click to replace' : 'Click to upload') : 'Choose a resource type first'"></span>
+                          <span x-show="f.resource_type_id">or drag and drop</span>
+                        </p>
+                        <p x-show="editing && original?.file_name" class="mt-1 text-xs text-gray-400" x-text="'Current: ' + original?.file_name"></p>
+                      </div>
+                    </template>
+                  </div>
+                  <input id="file" type="file" class="hidden" :disabled="!f.resource_type_id" :accept="fileAccept || ''" x-on:change="pickFile($event.target.files[0])">
+                </label>
+                <p x-show="errors.file" class="err" x-text="errors.file"></p>
+              </div>
+
+              <!-- Cover image -->
+              <div>
+                <label class="label">Cover image <span class="font-normal text-gray-400">optional</span></label>
+                <template x-if="cover">
+                  <div class="relative w-full overflow-hidden border border-gray-200 rounded-lg h-44 group dark:border-gray-700">
+                    <img :src="cover" alt="Cover preview" class="object-contain w-full h-full bg-gray-50 dark:bg-gray-900">
+                    <div class="absolute inset-0 flex items-center justify-center gap-2 transition-colors opacity-0 bg-black/0 group-hover:bg-black/40 group-hover:opacity-100">
+                      <label class="p-2 text-gray-700 rounded-full cursor-pointer bg-white/90 hover:bg-white" title="Replace image">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.017 2.017 0 0 1 2.852 0Z" /></svg>
+                        <input type="file" accept=".jpg,.jpeg,.png" class="hidden" x-on:change="pickCover($event)">
+                      </label>
+                      <button type="button" x-on:click="cover = null; coverName = ''" class="p-2 text-red-600 rounded-full bg-white/90 hover:bg-white" title="Remove image">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 17.94 6M18 18 6.06 6" /></svg>
+                      </button>
+                    </div>
+                    <span x-show="coverName" class="absolute bottom-1 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/60 text-white truncate max-w-[85%]" x-text="coverName"></span>
+                  </div>
+                </template>
+                <template x-if="!cover">
+                  <label class="flex flex-col items-center justify-center w-full border-2 border-gray-300 border-dashed rounded-lg cursor-pointer h-28 bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:border-gray-600 dark:hover:bg-gray-600">
+                    <div class="flex flex-col items-center justify-center px-4 pt-3 pb-4 text-center">
+                      <svg class="w-5 h-5 mb-1.5 text-gray-500 dark:text-gray-400" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 15v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2M12 4v12m0-12 4 4m-4-4L8 8" /></svg>
+                      <p class="text-xs text-gray-500 dark:text-gray-400"><span class="font-semibold">Click to upload</span> · JPG or PNG</p>
+                    </div>
+                    <input type="file" accept=".jpg,.jpeg,.png" class="hidden" x-on:change="pickCover($event)">
+                  </label>
+                </template>
+                <p x-show="errors.cover" class="err" x-text="errors.cover"></p>
+              </div>
+              <p class="mt-4 text-[11px] text-gray-400">Prototype: files up to 1 MB are kept in this browser and can be downloaded again; larger files are recorded by name and size.</p>
+            </div>
+
+            <!-- Info note -->
+            <div x-show="!editing" class="flex gap-2.5 p-4 text-sm border rounded-lg text-yellow-800 border-yellow-200 bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300 dark:border-yellow-900" role="alert">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11h2v5m-2 0h4m-2.592-8.5h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+              <p x-show="me.role === 'librarian'">An admin must approve this resource before it appears in the catalog. It will be saved with status <strong>Pending</strong>.</p>
+              <p x-show="me.role === 'admin'">This resource will be saved with status <strong>Pending</strong>. Approve it from OER Resources to publish it in the catalog.</p>
+            </div>
+
+            <!-- Mobile actions -->
+            <div class="flex flex-col gap-2 sm:hidden">
+              <button type="submit" :disabled="saving" class="w-full px-4 py-2.5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 disabled:opacity-70" x-text="saving ? 'Saving…' : submitLabel"></button>
+              <a href="manage-resources.html" class="w-full text-center px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700">Cancel</a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <style type="text/tailwindcss">
+    .label { @apply block mb-2 text-sm font-medium text-gray-900 dark:text-white; }
+    .input { @apply block w-full p-2.5 text-sm text-gray-900 bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white; }
+    .err { @apply mt-1.5 text-xs text-red-600 dark:text-red-400; }
+  </style>
+
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script>
+    document.addEventListener('alpine:init', () => {
+      // Accepted file extensions per resource type (same rules as the Laravel app)
+      const ACCEPT = {
+        'Book': ['.pdf,.docx', 'PDF or DOCX'],
+        'E-book': ['.pdf,.epub,.mobi', 'PDF, EPUB, or MOBI'],
+        'Journal': ['.pdf', 'PDF only'],
+        'Journal Article': ['.pdf', 'PDF only'],
+        'Module': ['.pdf,.docx,.pptx', 'PDF, DOCX, or PPTX'],
+        'Research Paper': ['.pdf', 'PDF only'],
+        'Thesis': ['.pdf', 'PDF only']
+      };
+      const MAX_STORED = 1024 * 1024; // 1 MB kept in localStorage
+
+      Alpine.data('resourceForm', () => ({
+        id: Number(UI.param('id')) || null,
+        original: null,
+        f: { title: '', author: '', description: '', publication_year: '', language: 'English', resource_type_id: '', subject_id: '', license_id: '', program_id: '', publisher: '', identifier: '', source: '', relation: '' },
+        file: null,
+        cover: null,
+        coverName: '',
+        errors: {},
+        saving: false,
+
+        get me() { return window.ME; },
+        get editing() { return !!this.original; },
+        get submitLabel() { return this.editing ? (this.original.status === 'rejected' ? 'Save & resubmit' : 'Save changes') : 'Submit for review'; },
+        get addedByName() { return UI.fullName(this.editing ? DB.get('users', this.original.added_by) : this.me); },
+        get types() { return [...DB.all('resourceTypes')].sort((a, b) => a.name.localeCompare(b.name)); },
+        get programs() { return [...DB.all('programs')].sort((a, b) => a.code.localeCompare(b.code)); },
+        get licenses() { return [...DB.all('licenses')].sort((a, b) => a.code.localeCompare(b.code)); },
+        get subjects() {
+          // Subjects for the chosen program plus general subjects
+          const pid = Number(this.f.program_id) || null;
+          return [...DB.all('subjects')]
+            .filter(s => !pid || s.program_id === pid || s.program_id === null || String(s.id) === String(this.f.subject_id))
+            .sort((a, b) => a.name.localeCompare(b.name));
+        },
+        get typeName() { return DB.get('resourceTypes', this.f.resource_type_id)?.name; },
+        get fileAccept() { return this.typeName ? (ACCEPT[this.typeName]?.[0] || null) : null; },
+        get fileHint() { return this.typeName ? (ACCEPT[this.typeName]?.[1] || 'Any file') : 'Select a resource type first'; },
+
+        init() {
+          if (this.id) {
+            const r = DB.get('resources', this.id);
+            if (!r || r.deleted_at) { UI.flash('That resource no longer exists.', 'error'); window.location.replace('manage-resources.html'); return; }
+            this.original = r;
+            Object.keys(this.f).forEach(k => { this.f[k] = r[k] == null ? '' : String(r[k]); });
+            this.cover = r.cover_image;
+            document.title = 'Edit OER Resource — Maco OER';
+          }
+          // Changing the type can make a chosen file invalid
+          this.$watch('f.resource_type_id', () => { if (this.file) this.checkFile(); });
+        },
+
+        checkFile() {
+          const e = { ...this.errors, file: '' };
+          if (this.file) {
+            const ext = '.' + (this.file.name.split('.').pop() || '').toLowerCase();
+            if (this.file.size > 50 * 1024 * 1024) e.file = 'The file may not be larger than 50 MB.';
+            else if (this.fileAccept && !this.fileAccept.split(',').includes(ext)) e.file = 'The file must be one of: ' + this.fileAccept;
+          }
+          this.errors = e;
+        },
+
+        pickFile(file) {
+          if (!file || !this.f.resource_type_id) return;
+          this.file = file;
+          this.checkFile();
+        },
+        dropFile(e) { this.pickFile(e.dataTransfer.files[0]); },
+
+        async pickCover(e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (!/^image\/(jpeg|png)$/.test(file.type)) { this.errors = { ...this.errors, cover: 'The cover must be a JPG or PNG image.' }; return; }
+          if (file.size > 5 * 1024 * 1024) { this.errors = { ...this.errors, cover: 'The cover may not be larger than 5 MB.' }; return; }
+          this.errors = { ...this.errors, cover: '' };
+          this.cover = await UI.imageToDataUrl(file, 480);
+          this.coverName = file.name;
+        },
+
+        validate() {
+          const f = this.f, e = {};
+          const year = new Date().getFullYear();
+          if (!f.title.trim()) e.title = 'The title field is required.';
+          if (f.publication_year && (!/^\d{4}$/.test(f.publication_year) || Number(f.publication_year) > year)) e.publication_year = 'Enter a 4-digit year no later than ' + year + '.';
+          if (!f.language.trim()) e.language = 'The language field is required.';
+          if (!f.resource_type_id) e.resource_type_id = 'The resource type field is required.';
+          if (!f.subject_id) e.subject_id = 'The subject field is required.';
+          if (!f.license_id) e.license_id = 'The license field is required.';
+          if (!this.editing && !this.file) e.file = 'The resource file is required.';
+          if (this.file) {
+            const ext = '.' + (this.file.name.split('.').pop() || '').toLowerCase();
+            if (this.file.size > 50 * 1024 * 1024) e.file = 'The file may not be larger than 50 MB.';
+            else if (this.fileAccept && !this.fileAccept.split(',').includes(ext)) e.file = 'The file must be one of: ' + this.fileAccept;
+          }
+          this.errors = e;
+          return Object.keys(e).length === 0;
+        },
+
+        readFile(file) {
+          return new Promise(resolve => {
+            if (file.size > MAX_STORED) return resolve(null);
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(file);
+          });
+        },
+
+        async save() {
+          if (!this.validate()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+          this.saving = true;
+          const f = this.f;
+          const nul = v => (String(v).trim() === '' ? null : String(v).trim());
+          const data = {
+            title: f.title.trim(), author: nul(f.author), description: nul(f.description),
+            publication_year: f.publication_year ? Number(f.publication_year) : null, language: f.language.trim(),
+            resource_type_id: Number(f.resource_type_id), subject_id: Number(f.subject_id), license_id: Number(f.license_id),
+            program_id: f.program_id ? Number(f.program_id) : null,
+            publisher: nul(f.publisher), identifier: nul(f.identifier), source: nul(f.source), relation: nul(f.relation),
+            cover_image: this.cover || null
+          };
+          if (this.file) {
+            data.file_name = this.file.name;
+            data.file_size = Math.max(1, Math.round(this.file.size / 1024));
+            data.file_type = (this.file.name.split('.').pop() || '').toLowerCase();
+            data.file_data = await this.readFile(this.file);
+          }
+
+          if (this.editing) {
+            data.updated_by = this.me.id;
+            const resubmit = this.original.status === 'rejected';
+            if (resubmit) { data.status = 'pending'; data.rejected_reason = null; }
+            DB.update('resources', this.original.id, data);
+            if (resubmit) DB.notify(DB.adminIds(this.me.id), { title: 'OER Resubmitted', message: data.title + ' was updated and is waiting for review.', oer_resource_id: this.original.id });
+            UI.flash(resubmit ? 'Resource updated and resubmitted for review.' : 'Resource updated successfully.');
+          } else {
+            const r = DB.insert('resources', Object.assign(data, {
+              added_by: this.me.id, updated_by: null, storage_type: 'local', external_url: null,
+              status: 'pending', rejected_reason: null, views_count: 0, downloads_count: 0, deleted_at: null
+            }));
+            // Librarian uploads notify admins; admin uploads notify the rest of the staff
+            const recipients = this.me.role === 'admin' ? DB.staffIds(this.me.id) : DB.adminIds(this.me.id);
+            DB.notify(recipients, { title: 'New OER Submitted', message: r.title + ' is waiting for review.', oer_resource_id: r.id });
+            UI.flash('Resource submitted for review.');
+          }
+          window.location.href = 'manage-resources.html';
+        }
+      }));
+    });
+  </script>
+</body>
+</html>
